@@ -728,7 +728,86 @@ async function deleteProduct(id) {
 }
 
 supabase.auth.onAuthStateChange(()=>{setTimeout(verifySession,0);});
-verifySession();
+// --- INTEGRASI GOOGLE ANALYTICS VIA SUPABASE EDGE FUNCTION ---
+async function loadAnalyticsFromEdge() {
+  const statusEl = document.querySelector('[data-ga-status]');
+  const modeBadge = document.querySelector('[data-ga-mode]');
+  const sourcesContainer = document.querySelector('[data-ga-sources]');
+
+  if (statusEl) {
+    statusEl.innerHTML = '<span class="yw-ga-bar__status"><span class="yw-dot"></span>Mengambil data GA4...</span>';
+  }
+
+  try {
+    const { data, error } = await supabase.functions.invoke('get-analytics');
+    if (error || data?.error) throw new Error(error?.message || data?.error);
+
+    // 1. Isi kartu KPI utama (Pengguna aktif, Sesi, Tampilan halaman)
+    const setKpi = (key, val) => {
+      const el = document.querySelector(`[data-ga-kpi="${key}"]`);
+      if (el) el.textContent = Number(val || 0).toLocaleString('id-ID');
+    };
+    setKpi('activeUsers', data.activeUsers);
+    setKpi('sessions', data.sessions);
+    setKpi('screenPageViews', data.pageViews);
+
+    // 2. Render daftar Sumber Traffic (Instagram, Direct/WA, Google, dll)
+    if (sourcesContainer && Array.isArray(data.sources)) {
+      if (!data.sources.length) {
+        sourcesContainer.innerHTML = '<p class="yw-tiny">Belum ada data sumber traffic tercatat.</p>';
+      } else {
+        const totalSessions = data.sources.reduce((sum, s) => sum + Number(s.sessions || 0), 0) || 1;
+        sourcesContainer.innerHTML = data.sources
+          .sort((a, b) => b.sessions - a.sessions)
+          .map(item => {
+            const pct = Math.round((item.sessions / totalSessions) * 100);
+            let label = item.source;
+            if (label.includes('instagram')) label = 'Instagram (' + item.source + ')';
+            else if (label === '(direct)') label = 'Direct / Link WhatsApp';
+            else if (label === 'google') label = 'Google Search';
+
+            return `
+              <div style="margin-bottom:.85rem">
+                <div style="display:flex;justify-content:space-between;font-size:.82rem;margin-bottom:.3rem">
+                  <span style="font-weight:600">${escapeHtml(label)}</span>
+                  <span>${item.sessions} sesi (${pct}%)</span>
+                </div>
+                <div style="width:100%;height:6px;background:var(--line);border-radius:99px;overflow:hidden">
+                  <div style="width:${pct}%;height:100%;background:#111;border-radius:99px"></div>
+                </div>
+              </div>
+            `;
+          }).join('');
+      }
+    }
+
+    if (statusEl) {
+      statusEl.innerHTML = '<span class="yw-ga-bar__status"><span class="yw-dot" style="background:#16a34a"></span>Terhubung ke GA4 (30 hari terakhir)</span>';
+    }
+    if (modeBadge) {
+      modeBadge.textContent = 'Live Data';
+      modeBadge.className = 'yw-badge yw-badge--dark';
+    }
+  } catch (err) {
+    console.error('GA4 Error:', err);
+    if (statusEl) {
+      statusEl.innerHTML = `<span class="yw-ga-bar__status" style="color:var(--danger)">Gagal memuat GA4: ${escapeHtml(err.message)}</span>`;
+    }
+  }
+}
+
+// Sambungkan tombol "Muat ulang" di section Analytics
+const gaRefreshBtn = document.querySelector('[data-ga-refresh]');
+if (gaRefreshBtn) {
+  gaRefreshBtn.addEventListener('click', () => {
+    toast('Memuat ulang data Google Analytics...');
+    loadAnalyticsFromEdge();
+  });
+}
+
+// Jalankan saat halaman dibuka
+supabase.auth.onAuthStateChange(() => { setTimeout(verifySession, 0); });
+verifySession().then(() => loadAnalyticsFromEdge());
 </script>
 </body>
 </html>
