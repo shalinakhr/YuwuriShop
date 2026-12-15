@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pembayaran QRIS Statis — Yuwuri Shop</title>
+
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K9WG4VMC"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Didact+Gothic&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/yuwuri.css">
+
+  <!-- Supabase -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    .yw-qris-amount-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 1rem 1.1rem;
+      margin-top: 1rem;
+      background: var(--mist-soft);
+      border: 1px solid var(--line);
+    }
+
+    .yw-qris-amount-val {
+      font-size: clamp(1.35rem, 2.5vw, 1.8rem);
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+    }
+
+    .yw-btn--wa {
+      background: #16a34a;
+      border-color: #16a34a;
+      color: #ffffff;
+    }
+
+    .yw-btn--wa:hover {
+      background: #15803d;
+      border-color: #15803d;
+      color: #ffffff;
+    }
+
+    .yw-order-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      padding-top: 0.25rem;
+    }
+
+    .yw-order-meta .yw-summary__row {
+      padding-block: 0.35rem;
+      border-bottom: 1px solid var(--line);
+      gap: 0.75rem;
+    }
+
+    .yw-order-meta .yw-summary__row:last-child {
+      border-bottom: 0;
+    }
+
+    .yw-order-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+      letter-spacing: 0.04em;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="yw-announce" data-announce>
+    <button class="yw-announce__nav" data-announce-nav="prev" aria-label="Promo sebelumnya"><i class="fa-solid fa-chevron-left"></i></button>
+    <p class="yw-announce__text"><span data-announce-item>Gratis Ongkir s.d Rp10.000 Minimal Pembelian Rp 150.000!</span></p>
+    <button class="yw-announce__nav" data-announce-nav="next" aria-label="Promo berikutnya"><i class="fa-solid fa-chevron-right"></i></button>
+  </div>
+
+  <header class="yw-header">
+    <div class="yw-wrap">
+      <div class="yw-header__bar">
+        <div class="yw-header__left">
+          <button class="yw-icon-btn yw-menu-btn" data-menu-toggle aria-label="Buka menu" aria-expanded="false">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+        </div>
+        <a href="index.html" class="yw-logo">Yuwuri<span>.shop</span></a>
+        <div class="yw-actions">
+          <nav class="yw-nav" aria-label="Navigasi utama">
+            <a href="index.html">Home</a>
+            <a href="catalog.html">Catalog</a>
+            <a href="about.html">About Us</a>
+            <a href="contact.html">Contact</a>
+          </nav>
+          <a href="cart.html" class="yw-icon-btn yw-cart-link" title="Keranjang Belanja" aria-label="Keranjang belanja">
+            <i class="fa-solid fa-bag-shopping"></i>
+            <span class="yw-cart-count" data-cart-count>0</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="yw-mobile" data-menu>
+    <div class="yw-mobile__panel">
+      <div class="yw-mobile__top">
+        <a href="index.html" class="yw-logo" style="justify-self:start">Yuwuri<span>.shop</span></a>
+        <button class="yw-icon-btn" data-menu-close aria-label="Tutup menu"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <nav class="yw-mobile__nav" aria-label="Navigasi mobile">
+        <a href="index.html">Home</a>
+        <a href="catalog.html">Catalog</a>
+        <a href="about.html">About Us</a>
+        <a href="contact.html">Contact</a>
+        <a href="cart.html">Keranjang</a>
+      </nav>
+      <div class="yw-mobile__foot">
+        <p>yuwurishop@gmail.com</p>
+        <p>0896 1863 3132</p>
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <section class="yw-section yw-section--tight">
+      <div class="yw-wrap">
+        <nav class="yw-breadcrumb" aria-label="Langkah pembayaran">
+          <a href="cart.html">Keranjang</a><span>/</span><a href="checkout.html">Checkout</a><span>/</span><span>Pembayaran QRIS</span>
+        </nav>
+
+        <h1 style="font-size:clamp(1.8rem,3.4vw,2.75rem)">Pembayaran QRIS Statis</h1>
+        <p class="yw-tiny" style="margin-top:.6rem">Scan kode QRIS di bawah ini sesuai total nominal pesanan, lalu konfirmasi pembayaranmu.</p>
+
+        <div id="orderStateBox" class="yw-notice" style="margin-top:1.5rem">
+          <i class="fa-solid fa-spinner fa-spin" style="margin-right:.45rem"></i>Memuat detail pesanan dari sistem...
+        </div>
+
+        <div id="paymentContent" class="yw-checkout hidden" style="margin-top:clamp(1.5rem,3.5vw,2.5rem)">
+          <!-- Kolom Kiri: QRIS & Panduan -->
+          <div>
+            <div class="yw-qris">
+              <p class="yw-eyebrow" style="color:var(--ink);margin-bottom:1rem">QRIS YUWURI SHOP, FASHION</p>
+              <img src="qris.jpeg" alt="QRIS Statis Yuwuri Shop">
+              <p class="yw-tiny" style="margin-top:1rem">Mendukung semua aplikasi e-Wallet &amp; m-Banking berlogo QRIS:</p>
+              <div class="yw-paytags">
+                <span>BCA Mobile</span>
+                <span>Livin' Mandiri</span>
+                <span>BRImo</span>
+                <span>GoPay</span>
+                <span>OVO</span>
+                <span>DANA</span>
+                <span>ShopeePay</span>
+              </div>
+            </div>
+
+            <div class="yw-panel" style="margin-top:1rem">
+              <div class="yw-panel__head">
+                <span class="yw-step-num"><i class="fa-solid fa-qrcode" style="font-size:11px"></i></span>
+                <h2>Cara Bayar via m-Banking / e-Wallet</h2>
+              </div>
+              <ol class="yw-steps-list">
+                <li>Buka aplikasi <strong>m-Banking</strong> atau <strong>e-Wallet</strong> (BCA Mobile, Livin', BRImo, GoPay, OVO, DANA, atau ShopeePay).</li>
+                <li>Pilih menu <strong>Scan / Bayar / QRIS</strong>, lalu arahkan kamera ke kode QR di atas (atau unggah gambar QRIS dari galeri).</li>
+                <li>Pastikan nama merchant yang muncul adalah <strong>YUWURI SHOP, FASHION</strong>.</li>
+                <li>Masukkan nominal transfer persis sesuai <strong>Total Nominal Bayar</strong> (gunakan tombol <em>Salin Nominal</em> agar tidak salah ketik).</li>
+                <li>Selesaikan pembayaran, lalu isi <strong>Form Konfirmasi Pembayaran</strong> di samping.</li>
+              </ol>
+            </div>
+          </div>
+
+          <!-- Kolom Kanan: Ringkasan & Konfirmasi -->
+          <aside class="yw-checkout__aside">
+            <div class="yw-panel">
+              <div class="yw-panel__head">
+                <span class="yw-step-num">1</span>
+                <h2>Ringkasan Pesanan</h2>
+              </div>
+
+              <div class="yw-order-meta">
+                <div class="yw-summary__row">
+                  <span>Kode Pesanan</span>
+                  <strong id="summaryOrderCode" class="yw-order-code">-</strong>
+                </div>
+                <div class="yw-summary__row">
+                  <span>Nama Pembeli</span>
+                  <span id="summaryBuyerName">-</span>
+                </div>
+                <div class="yw-summary__row">
+                  <span>Status Pesanan</span>
+                  <span id="summaryStatusBadge" class="yw-badge">-</span>
+                </div>
+              </div>
+
+              <div class="yw-qris-amount-box">
+                <div>
+                  <span class="yw-eyebrow">Total Nominal Bayar</span>
+                  <div id="summaryTotalAmount" class="yw-qris-amount-val">Rp 0</div>
+                </div>
+                <button type="button" id="btnCopyAmount" class="yw-btn yw-btn--ghost yw-btn--sm">
+                  <i class="fa-regular fa-copy"></i> Salin Nominal
+                </button>
+              </div>
+              <p class="yw-tiny" style="margin-top:.6rem">
+                <i class="fa-solid fa-circle-info" style="margin-right:.3rem"></i>Pastikan transfer sesuai nominal hingga digit terakhir agar verifikasi lebih cepat.
+              </p>
+            </div>
+
+            <div class="yw-panel">
+              <div class="yw-panel__head">
+                <span class="yw-step-num">2</span>
+                <h2>Konfirmasi Pembayaran</h2>
+              </div>
+
+              <form id="confirmPaymentForm" class="yw-form-grid">
+                <div class="yw-field">
+                  <label for="senderName">Nama Pengirim / Pemilik Rekening *</label>
+                  <input type="text" id="senderName" required placeholder="Contoh: Sabrina Ayu" class="yw-input">
+                  <span class="yw-tiny" style="margin-top:.2rem">Masukkan nama akun m-Banking atau e-Wallet yang digunakan untuk transfer.</span>
+                </div>
+
+                <button type="submit" id="btnConfirmPaid" class="yw-btn yw-btn--block" style="margin-top:.35rem">
+                  <i class="fa-solid fa-circle-check"></i> Saya Sudah Bayar
+                </button>
+              </form>
+
+              <p id="confirmErrorMsg" class="yw-notice yw-notice--error hidden" style="margin-top:1rem"></p>
+
+              <div id="confirmSuccessBox" class="hidden" style="margin-top:1rem">
+                <div class="yw-notice yw-notice--ok">
+                  <i class="fa-solid fa-circle-check" style="margin-right:.35rem"></i>
+                  Konfirmasi terkirim! Status pesanan kini <strong>Menunggu Verifikasi Admin</strong>. Lanjutkan konfirmasi ke WhatsApp Admin di bawah ini agar pesanan segera dicek.
+                </div>
+                <a id="btnWaAdmin" href="#" target="_blank" rel="noopener" class="yw-btn yw-btn--wa yw-btn--block" style="margin-top:.85rem">
+                  <i class="fa-brands fa-whatsapp" style="font-size:15px"></i> Konfirmasi ke WhatsApp Admin
+                </a>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="yw-footer">
+    <div class="yw-wrap">
+      <div class="yw-footer__bottom" style="border-top:0">
+        <span>&copy; 2026 Yuwuri Shop. All rights reserved.</span>
+        <span>Indonesia</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/yuwuri-ui.js"></script>
+  <script>
+    (function () {
+      const ADMIN_WA_NUMBER = '6289618633132';
+
+      const supabaseClient = window.supabase.createClient(
+        'https://jrsooxmoljjqtgjmkumz.supabase.co',
+        'sb_publishable_scpzlZ7fozc6EogEkZTTYA_rsB5cF4M'
+      );
+
+      const params = new URLSearchParams(window.location.search);
+      const orderCode = (params.get('order_code') || '').trim();
+
+      const stateBox = document.getElementById('orderStateBox');
+      const paymentContent = document.getElementById('paymentContent');
+      const summaryOrderCode = document.getElementById('summaryOrderCode');
+      const summaryBuyerName = document.getElementById('summaryBuyerName');
+      const summaryStatusBadge = document.getElementById('summaryStatusBadge');
+      const summaryTotalAmount = document.getElementById('summaryTotalAmount');
+      const btnCopyAmount = document.getElementById('btnCopyAmount');
+      const confirmForm = document.getElementById('confirmPaymentForm');
+      const senderNameInput = document.getElementById('senderName');
+      const btnConfirmPaid = document.getElementById('btnConfirmPaid');
+      const confirmErrorMsg = document.getElementById('confirmErrorMsg');
+      const confirmSuccessBox = document.getElementById('confirmSuccessBox');
+      const btnWaAdmin = document.getElementById('btnWaAdmin');
+
+      let currentOrder = null;
+
+      function formatTotalDisplay(rawTotal) {
+        if (typeof rawTotal === 'number') {
+          return 'Rp ' + rawTotal.toLocaleString('id-ID');
+        }
+        const str = String(rawTotal || '').trim();
+        if (!str) return 'Rp 0';
+        if (/^rp/i.test(str)) return str;
+        const num = Number(str.replace(/\D/g, ''));
+        return Number.isFinite(num) && num > 0 ? 'Rp ' + num.toLocaleString('id-ID') : str;
+      }
+
+      function getNumericAmount(rawTotal) {
+        const digits = String(rawTotal || '').replace(/\D/g, '');
+        return digits || String(rawTotal || '').trim();
+      }
+
+      function getBadgeClass(status) {
+        const s = String(status || '').toLowerCase();
+        if (s.includes('dibayar') || s.includes('selesai') || s.includes('kirim') || s.includes('kemas')) {
+          return 'yw-badge yw-badge--ok';
+        }
+        if (s.includes('verifikasi')) {
+          return 'yw-badge yw-badge--dark';
+        }
+        if (s.includes('batal')) {
+          return 'yw-badge yw-badge--low';
+        }
+        return 'yw-badge yw-badge--off';
+      }
+
+      function updateStatusUI(status) {
+        summaryStatusBadge.textContent = status || 'Menunggu Pembayaran';
+        summaryStatusBadge.className = getBadgeClass(status);
+      }
+
+      function buildWaAdminUrl(order, senderName) {
+        const totalDisplay = formatTotalDisplay(order.total_amount);
+        const lines = [
+          'Halo Admin Yuwuri Shop, saya sudah melakukan pembayaran QRIS.',
+          '',
+          'Kode Order: *' + order.order_code + '*',
+          'Total Bayar: *' + totalDisplay + '*',
+          'Nama Pembeli: ' + (order.buyer_name || '-'),
+          'Nama Pengirim / Pemilik Rekening: ' + (senderName || order.buyer_name || '-'),
+          '',
+          'Mohon bantu verifikasi pembayarannya ya Admin, terima kasih!'
+        ];
+        return 'https://wa.me/' + ADMIN_WA_NUMBER + '?text=' + encodeURIComponent(lines.join('\n'));
+      }
+
+      function showOrderError(message) {
+        stateBox.className = 'yw-notice yw-notice--error';
+        stateBox.innerHTML =
+          '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem">' +
+            '<span><i class="fa-solid fa-triangle-exclamation" style="margin-right:.45rem"></i>' + message + '</span>' +
+            '<a href="catalog.html" class="yw-btn yw-btn--sm yw-btn--ghost">Kembali ke Katalog</a>' +
+          '</div>';
+        paymentContent.classList.add('hidden');
+      }
+
+      function showConfirmationSuccess(senderName) {
+        btnWaAdmin.href = buildWaAdminUrl(currentOrder, senderName);
+        confirmSuccessBox.classList.remove('hidden');
+      }
+
+      async function loadOrder() {
+        if (!orderCode) {
+          showOrderError('Parameter <strong>order_code</strong> tidak ditemukan di URL. Silakan lakukan checkout terlebih dahulu.');
+          return;
+        }
+
+        const { data, error } = await supabaseClient
+          .from('orders')
+          .select('order_code, buyer_name, total_amount, status')
+          .eq('order_code', orderCode)
+          .maybeSingle();
+
+        if (error) {
+          showOrderError('Gagal mengambil data pesanan: ' + error.message);
+          return;
+        }
+
+        if (!data) {
+          showOrderError('Pesanan dengan kode <strong>' + orderCode.replace(/[<>&"']/g, '') + '</strong> tidak ditemukan.');
+          return;
+        }
+
+        currentOrder = data;
+        summaryOrderCode.textContent = data.order_code;
+        summaryBuyerName.textContent = data.buyer_name || '-';
+        summaryTotalAmount.textContent = formatTotalDisplay(data.total_amount);
+        updateStatusUI(data.status);
+
+        stateBox.classList.add('hidden');
+        paymentContent.classList.remove('hidden');
+
+        // Jika status sudah menunggu verifikasi admin atau sudah diproses, tampilkan tombol WA Admin langsung
+        if (String(data.status || '').toLowerCase() === 'menunggu verifikasi admin') {
+          showConfirmationSuccess(senderNameInput.value.trim() || data.buyer_name);
+        }
+      }
+
+      btnCopyAmount.addEventListener('click', async function () {
+        if (!currentOrder) return;
+        const copyVal = getNumericAmount(currentOrder.total_amount);
+        if (!copyVal) return;
+
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(copyVal);
+          } else {
+            const tmp = document.createElement('textarea');
+            tmp.value = copyVal;
+            tmp.style.position = 'fixed';
+            tmp.style.opacity = '0';
+            document.body.appendChild(tmp);
+            tmp.select();
+            document.execCommand('copy');
+            document.body.removeChild(tmp);
+          }
+          const originalHtml = btnCopyAmount.innerHTML;
+          btnCopyAmount.innerHTML = '<i class="fa-solid fa-check"></i> Tersalin';
+          if (window.ywToast) window.ywToast('Nominal ' + copyVal + ' berhasil disalin');
+          setTimeout(function () {
+            btnCopyAmount.innerHTML = originalHtml;
+          }, 2000);
+        } catch (err) {
+          if (window.ywToast) window.ywToast('Gagal menyalin nominal otomatis, silakan salin manual.', 'error');
+        }
+      });
+
+      confirmForm.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        if (!currentOrder) return;
+
+        const senderName = senderNameInput.value.trim();
+        confirmErrorMsg.classList.add('hidden');
+
+        if (!senderName) {
+          confirmErrorMsg.textContent = 'Mohon isi Nama Pengirim / Pemilik Rekening terlebih dahulu.';
+          confirmErrorMsg.classList.remove('hidden');
+          senderNameInput.focus();
+          return;
+        }
+
+        btnConfirmPaid.disabled = true;
+        btnConfirmPaid.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Memperbarui Status...';
+
+        try {
+          const newStatus = 'Menunggu Verifikasi Admin';
+          const { error: updateError } = await supabaseClient
+            .from('orders')
+            .update({ status: newStatus })
+            .eq('order_code', currentOrder.order_code);
+
+          if (updateError) throw updateError;
+
+          currentOrder.status = newStatus;
+          updateStatusUI(newStatus);
+          showConfirmationSuccess(senderName);
+
+          btnConfirmPaid.innerHTML = '<i class="fa-solid fa-check"></i> Sudah Dikonfirmasi';
+          if (window.ywToast) window.ywToast('Status pesanan diperbarui ke Menunggu Verifikasi Admin');
+        } catch (err) {
+          confirmErrorMsg.textContent = 'Gagal memperbarui status pesanan: ' + (err.message || err);
+          confirmErrorMsg.classList.remove('hidden');
+          btnConfirmPaid.disabled = false;
+          btnConfirmPaid.innerHTML = '<i class="fa-solid fa-circle-check"></i> Saya Sudah Bayar';
+        }
+      });
+
+      document.addEventListener('DOMContentLoaded', loadOrder);
+    })();
+  </script>
+</body>
+</html>
