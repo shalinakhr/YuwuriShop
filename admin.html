@@ -120,6 +120,7 @@
                 <select id="orderStatusFilter" class="yw-select" style="width:auto">
                   <option value="">Semua Status</option>
                   <option value="Menunggu Pembayaran">Menunggu Pembayaran</option>
+                  <option value="Menunggu Verifikasi Admin">Menunggu Verifikasi Admin</option>
                   <option value="Sudah Dibayar (Siap Diproses)">Sudah Dibayar (Siap Diproses)</option>
                   <option value="Sedang Dikemas">Sedang Dikemas</option>
                   <option value="Dikirim">Dikirim</option>
@@ -198,16 +199,17 @@
               <div class="yw-ga-bar" style="margin-bottom:1.25rem">
                 <div data-ga-status><span class="yw-ga-bar__status"><span class="yw-dot"></span>Menyiapkan dashboard…</span></div>
                 <div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center">
-                  <span data-ga-mode class="yw-badge">Memuat…</span>
+                  <span data-ga-mode class="yw-badge">Mode demo</span>
                   <button type="button" data-ga-refresh class="yw-btn yw-btn--sm yw-btn--ghost">Muat ulang</button>
+                  <button type="button" data-ga-connect class="yw-btn yw-btn--sm">Hubungkan Google Analytics</button>
                 </div>
               </div>
 
               <div class="yw-panel" style="margin-bottom:1.25rem">
                 <div style="display:flex;flex-wrap:wrap;gap:.75rem;align-items:flex-end;justify-content:space-between">
                   <div class="yw-field" style="flex:1;min-width:200px">
-                    <span class="yw-kpi__label" style="display:block;margin-bottom:.55rem">GA4 Property ID (env GA_PROPERTY_ID di server)</span>
-                    <p data-ga-property-id style="font-weight:700">Memuat…</p>
+                    <label for="gaProperty">GA4 Property ID</label>
+                    <input id="gaProperty" data-ga-property class="yw-input" inputmode="numeric" placeholder="565368248">
                   </div>
                   <div>
                     <span class="yw-kpi__label" style="display:block;margin-bottom:.55rem">Rentang</span>
@@ -219,8 +221,7 @@
                   </div>
                 </div>
                 <p class="yw-tiny" style="margin-top:.75rem">
-                  Data diambil server-side dari <code>/api/analytics</code> dengan service account
-                  (<code>GA_CLIENT_EMAIL</code> + <code>GA_PRIVATE_KEY</code> di environment server). Tidak perlu login Google di browser.
+                  Klik <strong>Hubungkan Google Analytics</strong> dan login dengan akun Google pemilik properti GA4 Yuwuri untuk menampilkan statistik pengunjung secara real-time.
                 </p>
               </div>
 
@@ -327,6 +328,7 @@
         <label for="oStatus">Status Pesanan</label>
         <select id="oStatus" class="yw-select">
           <option value="Menunggu Pembayaran">Menunggu Pembayaran</option>
+          <option value="Menunggu Verifikasi Admin">Menunggu Verifikasi Admin</option>
           <option value="Sudah Dibayar (Siap Diproses)">Sudah Dibayar (Siap Diproses)</option>
           <option value="Sedang Dikemas">Sedang Dikemas</option>
           <option value="Dikirim">Dikirim</option>
@@ -418,8 +420,14 @@
 
   <div id="toast" class="yw-toast" role="status"></div>
 
+  <script src="js/ga-config.js"></script>
   <script>
+    // Pastikan input Property ID terisi otomatis dari js/ga-config.js jika tersedia
     window.addEventListener('DOMContentLoaded', () => {
+      const propInput = document.getElementById('gaProperty');
+      if (propInput && !propInput.value && window.YUWURI_GA_CONFIG?.propertyId) {
+        propInput.value = window.YUWURI_GA_CONFIG.propertyId;
+      }
 
       // Sinkronkan status aktif menu sidebar & mobile nav saat diklik
       const syncActiveNav = (hash) => {
@@ -491,6 +499,7 @@ $('logoutBtn').addEventListener('click',async()=>{await supabase.auth.signOut();
 // --- BAGIAN PESANAN (ORDERS) ---
 function getStatusBadgeClass(status) {
  const s = String(status || '').toLowerCase();
+ if (s.includes('verifikasi')) return 'bg-orange-50 text-orange-700 border border-orange-200';
  if (s.includes('dibayar') || s.includes('paid')) return 'bg-emerald-50 text-emerald-700 border border-emerald-200';
  if (s.includes('kemas')) return 'bg-blue-50 text-blue-700 border border-blue-200';
  if (s.includes('kirim')) return 'bg-purple-50 text-purple-700 border border-purple-200';
@@ -511,7 +520,7 @@ function renderOrderMetrics() {
  $('metricTotalOrders').textContent = allOrders.length;
  const needProcess = allOrders.filter(o => {
   const s = String(o.status || '').toLowerCase();
-  return s.includes('dibayar') || s.includes('paid') || s.includes('kemas');
+  return s.includes('verifikasi') || s.includes('dibayar') || s.includes('paid') || s.includes('kemas');
  }).length;
  $('metricPendingProcess').textContent = needProcess;
  $('sidebarOrderBadge').textContent = needProcess;
