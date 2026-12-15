@@ -1,0 +1,25 @@
+{
+  "name": "yuwurishop",
+  "version": "1.0.0",
+  "description": "Yuwuri Shop — static storefront + Vercel serverless API",
+  "private": true,
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shalinakhr/YuwuriShop.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/shalinakhr/YuwuriShop/issues"
+  },
+  "homepage": "https://github.com/shalinakhr/YuwuriShop#readme",
+  "dependencies": {
+    "@google-analytics/data": "^7.4.0"
+  }
+}
