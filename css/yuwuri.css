@@ -2525,6 +2525,17 @@ html.js .reveal.is-in {
   border-bottom-color: var(--ink);
 }
 
+.yw-ga-range {
+  overflow: visible;
+}
+
+.yw-ga-range button.is-active {
+  color: var(--paper);
+  background: var(--ink);
+  border-bottom: 2px solid var(--ink);
+  font-weight: 700;
+}
+
 /* analytics */
 
 .yw-chart {

@@ -1,6 +1,6 @@
 import { BetaAnalyticsDataClient } from "@google-analytics/data";
 
-const ALLOWED_DAYS = [7, 28, 90];
+const ALLOWED_DAYS = [7, 14, 28];
 const METRIC_NAMES = [
   "activeUsers",
   "newUsers",
@@ -89,6 +89,10 @@ function normalizePrivateKey(value) {
 }
 
 export default async function handler(req, res) {
+  if (typeof res.setHeader === "function") {
+    res.setHeader("Cache-Control", "no-store, max-age=0");
+  }
+
   if (req.method && req.method !== "GET") {
     return res.status(405).json({ success: false, error: "Method tidak diizinkan" });
   }
@@ -200,7 +204,7 @@ export default async function handler(req, res) {
     const previous = totalsOf(previousReport);
 
     if (typeof res.setHeader === "function") {
-      res.setHeader("Cache-Control", "private, max-age=120");
+      res.setHeader("Cache-Control", "no-store, max-age=0");
     }
 
     return res.status(200).json({

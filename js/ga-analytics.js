@@ -4,7 +4,7 @@
  * di server dengan service account). Tidak ada OAuth di browser.
  *
  * Data yang diambil:
- *  - ringkasan 7/28/90 hari (users, new users, sessions, views, durasi, engagement)
+ *  - ringkasan 7/14/28 hari (users, new users, sessions, views, durasi, engagement)
  *  - grafik pengguna harian + perbandingan periode sebelumnya
  *  - halaman teratas, sumber traffic, perangkat, pengguna aktif saat ini
  */
@@ -67,6 +67,7 @@
 
   function fetchAnalytics() {
     return fetch(API_URL + "?days=" + encodeURIComponent(state.range), {
+      cache: "no-store",
       headers: { Accept: "application/json" }
     }).then(function (res) {
       return res.text().then(function (text) {
@@ -310,7 +311,10 @@
       .then(function (data) {
         render(data);
         var days = Number(data.range) || state.range;
-        if (days === 7 || days === 28 || days === 90) state.range = days;
+        if (days === 7 || days === 14 || days === 28) state.range = days;
+        $$("[data-ga-range]").forEach(function (b) {
+          b.classList.toggle("is-active", Number(b.getAttribute("data-ga-range")) === state.range);
+        });
         status(
           '<span class="yw-ga-bar__status"><span class="yw-dot yw-dot--live"></span>Terhubung ke properti ' +
             esc(data.propertyId || "565368248") +
@@ -359,7 +363,7 @@
     try {
       localStorage.removeItem("yuwuri_ga_token");
       var savedRange = Number(localStorage.getItem(LS_RANGE));
-      if (savedRange === 7 || savedRange === 28 || savedRange === 90) state.range = savedRange;
+      if (savedRange === 7 || savedRange === 14 || savedRange === 28) state.range = savedRange;
     } catch (e) {}
 
     $$("[data-ga-range]", root).forEach(function (btn) {
