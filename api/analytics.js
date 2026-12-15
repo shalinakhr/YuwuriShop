@@ -195,7 +195,8 @@ export default async function handler(req, res) {
       };
     });
 
-    const current = totalsOf(daily) || sumRows(rows);
+    const current =
+      daily.totals && daily.totals[0] ? totalsOf(daily) : sumRows(rows);
     const previous = totalsOf(previousReport);
 
     if (typeof res.setHeader === "function") {

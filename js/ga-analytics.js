@@ -7,8 +7,6 @@
  *  - ringkasan 7/28/90 hari (users, new users, sessions, views, durasi, engagement)
  *  - grafik pengguna harian + perbandingan periode sebelumnya
  *  - halaman teratas, sumber traffic, perangkat, pengguna aktif saat ini
- * Kalau endpoint tidak tersedia (mis. dibuka via static server tanpa
- * Vercel), dashboard menampilkan data contoh (mode demo).
  */
 (function () {
   "use strict";
@@ -58,32 +56,11 @@
     return m + "m " + String(rest).padStart(2, "0") + "s";
   }
 
-  function dateKey(d) {
-    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-  }
-
   function status(text, kind) {
     var el = $("[data-ga-status]");
     if (!el) return;
     el.innerHTML = text;
-    el.className = "yw-ga-bar" + (kind === "error" ? " yw-notice--error" : "");
-  }
-
-  function sumRows(rows) {
-    var out = { users: 0, newUsers: 0, sessions: 0, views: 0, avgDuration: 0, engagement: 0 };
-    rows.forEach(function (r) {
-      out.users += r.users;
-      out.newUsers += r.newUsers;
-      out.sessions += r.sessions;
-      out.views += r.views;
-      out.avgDuration += r.avgDuration;
-      out.engagement += r.engagement;
-    });
-    if (rows.length) {
-      out.avgDuration = out.avgDuration / rows.length;
-      out.engagement = out.engagement / rows.length;
-    }
-    return out;
+    el.className = kind === "error" ? "yw-notice yw-notice--error" : "";
   }
 
   /* ------------------------------------------------------------------ fetch */
@@ -111,71 +88,6 @@
     });
   }
 
-  /* ------------------------------------------------------------- demo data */
-
-  function demoData(days) {
-    var rows = [];
-    var today = new Date();
-    var seed = 7;
-    function rnd() {
-      seed = (seed * 9301 + 49297) % 233280;
-      return seed / 233280;
-    }
-    for (var i = days - 1; i >= 0; i--) {
-      var d = new Date(today);
-      d.setDate(d.getDate() - i);
-      var dow = d.getDay();
-      var weekend = dow === 0 || dow === 6 ? 1.28 : 1;
-      var trend = 1 + (days - i) / (days * 2.4);
-      var users = Math.round((150 + rnd() * 90) * weekend * trend);
-      rows.push({
-        date: dateKey(d),
-        users: users,
-        newUsers: Math.round(users * (0.42 + rnd() * 0.16)),
-        sessions: Math.round(users * (1.24 + rnd() * 0.28)),
-        views: Math.round(users * (2.6 + rnd() * 1.1)),
-        avgDuration: 78 + rnd() * 46,
-        engagement: 0.46 + rnd() * 0.16
-      });
-    }
-    var current = sumRows(rows);
-    var previous = {
-      users: Math.round(current.users * 0.86),
-      newUsers: Math.round(current.newUsers * 0.83),
-      sessions: Math.round(current.sessions * 0.88),
-      views: Math.round(current.views * 0.85),
-      avgDuration: current.avgDuration * 0.94,
-      engagement: current.engagement * 0.97
-    };
-    return {
-      demo: true,
-      rows: rows,
-      current: current,
-      previous: previous,
-      pages: [
-        { label: "/index.html", views: 1842, users: 690 },
-        { label: "/catalog.html", views: 1263, users: 498 },
-        { label: "/product-detail.html", views: 884, users: 372 },
-        { label: "/about.html", views: 402, users: 208 },
-        { label: "/contact.html", views: 268, users: 141 },
-        { label: "/cart.html", views: 197, users: 96 }
-      ],
-      sources: [
-        { label: "Organic Search", value: 1420 },
-        { label: "Direct", value: 860 },
-        { label: "Social", value: 512 },
-        { label: "Referral", value: 208 },
-        { label: "Email", value: 74 }
-      ],
-      devices: [
-        { label: "mobile", value: 2110 },
-        { label: "desktop", value: 1180 },
-        { label: "tablet", value: 96 }
-      ],
-      realtime: 7
-    };
-  }
-
   /* --------------------------------------------------------------- render */
 
   function delta(current, previous, invert) {
@@ -196,7 +108,7 @@
   }
 
   function renderKpis(data) {
-    var c = data.current;
+    var c = data.current || {};
     var p = data.previous;
     var map = {
       activeUsers: { value: num(c.users), hint: delta(c.users, p && p.users) },
@@ -220,7 +132,7 @@
   function renderChart(data) {
     var svg = $("[data-ga-chart]");
     if (!svg) return;
-    var rows = data.rows;
+    var rows = data.rows || [];
     if (!rows.length) {
       svg.innerHTML = "";
       return;
@@ -312,7 +224,7 @@
   function renderPages(data) {
     var body = $("[data-ga-pages]");
     if (!body) return;
-    if (!data.pages.length) {
+    if (!data.pages || !data.pages.length) {
       body.innerHTML = '<tr><td colspan="3" class="yw-tiny">Belum ada data halaman.</td></tr>';
       return;
     }
@@ -337,7 +249,7 @@
   function renderList(sel, items, suffix) {
     var el = $(sel);
     if (!el) return;
-    if (!items.length) {
+    if (!items || !items.length) {
       el.innerHTML = '<p class="yw-tiny">Belum ada data.</p>';
       return;
     }
@@ -367,12 +279,12 @@
     renderKpis(data);
     renderChart(data);
     renderPages(data);
-    renderList("[data-ga-sources]", data.sources, "");
-    renderList("[data-ga-devices]", data.devices, "");
+    renderList("[data-ga-sources]", data.sources || [], "");
+    renderList("[data-ga-devices]", data.devices || [], "");
     var tag = $("[data-ga-mode]");
     if (tag) {
-      tag.textContent = data.demo ? "Data contoh (demo)" : "Data live GA4";
-      tag.className = "yw-badge " + (data.demo ? "yw-badge--off" : "yw-badge--ok");
+      tag.textContent = "DATA LIVE GA4";
+      tag.className = "yw-badge yw-badge--ok";
     }
     var propEl = $("[data-ga-property-id]");
     if (propEl && data.propertyId) propEl.textContent = data.propertyId;
@@ -397,17 +309,40 @@
     fetchAnalytics()
       .then(function (data) {
         render(data);
+        var days = Number(data.range) || state.range;
+        if (days === 7 || days === 28 || days === 90) state.range = days;
         status(
           '<span class="yw-ga-bar__status"><span class="yw-dot yw-dot--live"></span>Terhubung ke properti ' +
-            esc(data.propertyId || "") +
+            esc(data.propertyId || "565368248") +
             " · " +
-            state.range +
+            days +
             " hari terakhir</span>"
         );
       })
       .catch(function (err) {
         status('<span class="yw-ga-bar__status"><span class="yw-dot"></span>GA4: ' + esc(err.message || err) + "</span>", "error");
-        if (!state.data) render(demoData(state.range));
+        var tag = $("[data-ga-mode]");
+        if (tag) {
+          tag.textContent = "GA4 ERROR";
+          tag.className = "yw-badge yw-badge--low";
+        }
+        $$("[data-ga-kpi]").forEach(function (el) {
+          el.textContent = "—";
+        });
+        $$("[data-ga-kpi-hint]").forEach(function (el) {
+          el.innerHTML = "&nbsp;";
+        });
+        var rt = $("[data-ga-realtime]");
+        if (rt) rt.textContent = "—";
+        var chart = $("[data-ga-chart]");
+        if (chart) chart.innerHTML = "";
+        var pages = $("[data-ga-pages]");
+        if (pages) pages.innerHTML = '<tr><td colspan="3" class="yw-tiny">Belum ada data halaman.</td></tr>';
+        var sources = $("[data-ga-sources]");
+        if (sources) sources.innerHTML = '<p class="yw-tiny">Belum ada data.</p>';
+        var devices = $("[data-ga-devices]");
+        if (devices) devices.innerHTML = '<p class="yw-tiny">Belum ada data.</p>';
+        state.data = null;
       })
       .then(function () {
         setLoading(false);
@@ -426,12 +361,6 @@
       var savedRange = Number(localStorage.getItem(LS_RANGE));
       if (savedRange === 7 || savedRange === 28 || savedRange === 90) state.range = savedRange;
     } catch (e) {}
-
-    var connectBtn = $("[data-ga-connect]", root);
-    if (connectBtn) connectBtn.remove();
-
-    var legacyProp = $("[data-ga-property]", root);
-    if (legacyProp) legacyProp.readOnly = true;
 
     $$("[data-ga-range]", root).forEach(function (btn) {
       var value = Number(btn.getAttribute("data-ga-range"));
@@ -456,10 +385,7 @@
 
   window.YuwuriAnalytics = {
     init: init,
-    refresh: load,
-    demo: function () {
-      render(demoData(state.range));
-    }
+    refresh: load
   };
 
   if (document.readyState === "loading") {
