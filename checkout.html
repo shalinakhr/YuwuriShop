@@ -18,9 +18,9 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="stylesheet" href="css/yuwuri.css">
 
-  <!-- Supabase & Midtrans Snap Client Key -->
+  <!-- Supabase & Midtrans Snap Client Key (Midtrans dinonaktifkan sementara, dialihkan ke QRIS Statis) -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script type="text/javascript" src="https://app.sandbox.midtrans.com/snap/snap.js" data-client-key="Mid-client-ArAlyKBiCEN7t-qA"></script>
+  <!-- <script type="text/javascript" src="https://app.sandbox.midtrans.com/snap/snap.js" data-client-key="Mid-client-ArAlyKBiCEN7t-qA"></script> -->
 <script src="https://cdn.tailwindcss.com"></script>
 <script>tailwind.config={theme:{extend:{colors:{brown:{50:'#f7f7f7',100:'#efefef',200:'#D8DCDE',300:'#b9bfc2',700:'#4a4f52',900:'#000000'}},fontFamily:{sans:['Didact Gothic','sans-serif'],serif:['Didact Gothic','sans-serif']}}}};</script>
 </head>
@@ -418,7 +418,7 @@
               items: cart,
               subtotal: formatRp(subtotal),
               total_amount: formatRp(currentGrandTotal),
-              payment_method: 'midtrans',
+              payment_method: 'qris',
               status: 'Menunggu Pembayaran',
               resi: ''
             };
@@ -427,42 +427,9 @@
             const { error: dbError } = await supabaseClient.from('orders').insert([dbOrderData]);
             if (dbError) throw new Error('Gagal menyimpan pesanan: ' + dbError.message);
 
-            // 2. Panggil Edge Function untuk mendapatkan Snap Token Midtrans
-            const { data: payData, error: funcError } = await supabaseClient.functions.invoke('create-midtrans-token', {
-              body: {
-                order_code: orderCode,
-                total_amount: currentGrandTotal,
-                buyer_name: buyerName,
-                buyer_email: getVal('buyerEmail') || 'customer@yuwuri.shop',
-                buyer_phone: buyerPhone
-              }
-            });
-
-            if (funcError || !payData?.token) {
-              throw new Error('Gagal memuat token pembayaran Midtrans.');
-            }
-
-            // 3. Tampilkan pop-up Midtrans Snap
-            window.snap.pay(payData.token, {
-              onSuccess: async function () {
-                await supabaseClient
-                  .from('orders')
-                  .update({ status: 'Sudah Dibayar (Siap Diproses)' })
-                  .eq('order_code', orderCode);
-
-                localStorage.removeItem('yuwuri_cart');
-                alert('Pembayaran berhasil! Pesanan ' + orderCode + ' sedang diproses.');
-                window.location.href = 'index.html';
-              },
-              onPending: function () {
-                localStorage.removeItem('yuwuri_cart');
-                alert('Pesanan dibuat! Segera selesaikan pembayaran sesuai instruksi.');
-                window.location.href = 'index.html';
-              },
-              onError: function () {
-                alert('Pembayaran gagal, silakan coba lagi.');
-              }
-            });
+            // 2. Kosongkan keranjang & arahkan ke halaman pembayaran QRIS Statis (menggantikan sementara Midtrans)
+            localStorage.removeItem('yuwuri_cart');
+            window.location.href = 'payment-qris.html?order_code=' + encodeURIComponent(orderCode);
 
           } catch (err) {
             console.error(err);
