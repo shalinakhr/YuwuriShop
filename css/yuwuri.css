@@ -3160,8 +3160,8 @@ select.yw-select { height: 44px; padding-block: 0; }
    ================================================================== */
 .yw-showcase {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 0.85rem;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 1rem;
 }
 
 .yw-showcase__card {
@@ -3169,12 +3169,24 @@ select.yw-select { height: 44px; padding-block: 0; }
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border-radius: 16px;
+  border-radius: 18px;
   background: #fff;
   border: 1px solid var(--line);
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 4 / 5;
   isolation: isolate;
   transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.35s var(--ease), border-color 0.35s var(--ease);
+}
+
+.yw-showcase__card:nth-child(-n + 3) {
+  grid-column: span 2;
+}
+
+.yw-showcase__card:nth-child(4) {
+  grid-column: 2 / span 2;
+}
+
+.yw-showcase__card:nth-child(5) {
+  grid-column: 4 / span 2;
 }
 
 .yw-showcase__card:hover {
@@ -3188,27 +3200,29 @@ select.yw-select { height: 44px; padding-block: 0; }
   flex: 1 1 auto;
   min-height: 0;
   overflow: hidden;
-  background: #f4f5f6;
+  background: #fff;
 }
 
 .yw-showcase__media img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: center 12%;
+  object-fit: contain;
+  object-position: center;
+  padding: 0.9rem 0.7rem 0.5rem;
   display: block;
-  transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+  will-change: transform;
 }
 
 .yw-showcase__card:hover .yw-showcase__media img {
-  transform: scale(1.05);
+  transform: scale(1.05) !important;
+  transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 .yw-showcase__body {
   flex: 0 0 auto;
   display: grid;
   gap: 0.1rem;
-  padding: 0.7rem 0.8rem 0.8rem;
+  padding: 0.8rem 0.95rem 0.9rem;
   background: #fff;
   border-top: 1px solid var(--line);
 }
@@ -3220,7 +3234,7 @@ select.yw-select { height: 44px; padding-block: 0; }
 }
 
 .yw-showcase__name {
-  font-size: 0.82rem;
+  font-size: 0.88rem;
   line-height: 1.3;
   color: var(--ink);
   display: -webkit-box;
@@ -3231,16 +3245,16 @@ select.yw-select { height: 44px; padding-block: 0; }
 }
 
 .yw-showcase__price {
-  font-size: 0.8rem;
+  font-size: 0.84rem;
   font-weight: 600;
   color: var(--ink);
 }
 
 .yw-showcase__tag {
   position: absolute;
-  top: 0.7rem;
-  left: 0.7rem;
-  padding: 0.26rem 0.55rem;
+  top: 0.75rem;
+  left: 0.75rem;
+  padding: 0.28rem 0.6rem;
   border-radius: 999px;
   background: #fff;
   color: #000;
@@ -3270,7 +3284,15 @@ select.yw-select { height: 44px; padding-block: 0; }
 
 @media (max-width: 1024px) {
   .yw-showcase {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .yw-showcase__card:nth-child(-n + 3),
+  .yw-showcase__card:nth-child(4),
+  .yw-showcase__card:nth-child(5) {
+    grid-column: auto / span 1;
+  }
+  .yw-showcase__card:first-child {
+    grid-column: span 2;
   }
 }
 
@@ -3283,10 +3305,24 @@ select.yw-select { height: 44px; padding-block: 0; }
     padding-bottom: 0.5rem;
     -webkit-overflow-scrolling: touch;
   }
-  .yw-showcase__card {
-    flex: 0 0 64%;
+  .yw-showcase__card,
+  .yw-showcase__card:first-child {
+    flex: 0 0 74%;
+    grid-column: auto;
     scroll-snap-align: start;
   }
+}
+
+/* homepage: foto hero lebih besar + bergerak saat scroll */
+@media (min-width: 960px) {
+  .yw-hero--split .yw-hero__grid {
+    min-height: min(88vh, 820px);
+    grid-template-columns: 0.9fr 1.1fr;
+  }
+}
+
+.yw-hero--split .yw-hero__media img {
+  transform: scale(1.32);
 }
 
 /* kartu sold out di katalog */

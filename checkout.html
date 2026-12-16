@@ -444,9 +444,14 @@
               resi: ''
             };
 
-            // 1. Simpan pesanan ke tabel 'orders' di Supabase
-            const { error: dbError } = await supabaseClient.from('orders').insert([dbOrderData]);
-            if (dbError) throw new Error('Gagal menyimpan pesanan: ' + dbError.message);
+            // 1. Simpan pesanan + kunci stok secara atomik (anti race condition / oversell)
+            const { error: dbError } = await supabaseClient.rpc('create_order_atomic', { p_order: dbOrderData });
+            if (dbError) {
+              if (dbError.code === 'PGRST202' || /create_order_atomic/i.test(dbError.message || '')) {
+                throw new Error('Sistem penguncian stok belum aktif. Admin perlu menjalankan file supabase/atomic-order.sql di Supabase SQL Editor terlebih dahulu.');
+              }
+              throw new Error(dbError.message || 'Gagal menyimpan pesanan.');
+            }
 
             // 2. Kosongkan keranjang & arahkan ke halaman pembayaran QRIS Statis (menggantikan sementara Midtrans)
             localStorage.removeItem('yuwuri_cart');

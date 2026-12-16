@@ -14,7 +14,7 @@
     if (!media) return;
 
     var ticking = false;
-    var factor = 0.18; /* starts at scale(1.18), ends at 1 */
+    var factor = 0.32; /* starts at scale(1.32), ends at 1 */
 
     function frame() {
       ticking = false;
@@ -184,8 +184,45 @@
     }, duration || 2600);
   };
 
+  /* --------------------------------------- showcase photo motion on scroll */
+  function initShowcaseMotion() {
+    if (reduceMotion) return;
+    var ticking = false;
+
+    function frame() {
+      ticking = false;
+      var cards = document.querySelectorAll(".yw-showcase__card");
+      if (!cards.length) return;
+      var vh = window.innerHeight || 1;
+      for (var i = 0; i < cards.length; i++) {
+        var card = cards[i];
+        var img = card.querySelector(".yw-showcase__media img");
+        if (!img) continue;
+        var rect = card.getBoundingClientRect();
+        if (rect.bottom < -80 || rect.top > vh + 80) continue;
+        /* progress 0 = card di bawah layar, 1 = sudah lewat atas */
+        var p = (vh - rect.top) / (vh + rect.height);
+        p = Math.min(1, Math.max(0, p));
+        var scale = 1.1 - 0.1 * p;
+        var shift = (p - 0.5) * -22;
+        img.style.transform = "scale(" + scale.toFixed(4) + ") translate3d(0," + shift.toFixed(1) + "px,0)";
+      }
+    }
+
+    function onScroll() {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(frame);
+    }
+
+    frame();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     initHeroZoom();
+    initShowcaseMotion();
     initHeader();
     initMenu();
     initCartBadge();
