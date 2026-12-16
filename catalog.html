@@ -42,7 +42,7 @@
           </form>
         </div>
 
-        <a href="index.html" class="yw-logo"><img src="logo.svg" alt="" class="yw-logo__mark" width="30" height="30">Yuwuri<span>.shop</span></a>
+        <a href="index.html" class="yw-logo">Yuwuri<span>.shop</span></a>
 
         <div class="yw-actions">
           <nav class="yw-nav" aria-label="Navigasi utama">
@@ -64,7 +64,7 @@
   <div class="yw-mobile" data-menu>
     <div class="yw-mobile__panel">
       <div class="yw-mobile__top">
-        <a href="index.html" class="yw-logo" style="justify-self:start"><img src="logo.svg" alt="" class="yw-logo__mark" width="30" height="30">Yuwuri<span>.shop</span></a>
+        <a href="index.html" class="yw-logo" style="justify-self:start">Yuwuri<span>.shop</span></a>
         <button class="yw-icon-btn" data-menu-close aria-label="Tutup menu"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <nav class="yw-mobile__nav" aria-label="Navigasi mobile">
@@ -269,6 +269,11 @@
         filtered.sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
       }
 
+      // Produk stok habis selalu diletakkan paling bawah
+      const inStock = filtered.filter(p => (Number(p.stock) || 0) > 0);
+      const soldOut = filtered.filter(p => (Number(p.stock) || 0) <= 0);
+      filtered = [...inStock, ...soldOut];
+
       renderGrid(filtered);
     }
 
@@ -300,8 +305,8 @@
         card.classList.toggle('yw-card--sold', isOutOfStock);
         card.innerHTML = `
           <div class="yw-card__media">
-            <span class="yw-card__badge ${p.tag === 'Best Seller' ? 'yw-card__badge--dark' : ''}">${p.tag || 'New'}</span>
-            <button class="yw-card__wish" aria-label="Simpan ke wishlist"><i class="fa-regular fa-heart"></i></button>
+            ${isOutOfStock ? '<span class="yw-card__sold">Sold Out</span>' : `<span class="yw-card__badge ${p.tag === 'Best Seller' ? 'yw-card__badge--dark' : ''}">${p.tag || 'New'}</span>
+            <button class="yw-card__wish" aria-label="Simpan ke wishlist"><i class="fa-regular fa-heart"></i></button>`}
             <img src="${imgSource}" alt="${p.name}" loading="lazy"
                  onerror="this.onerror=null; this.src='https://via.placeholder.com/400x500/EEF0F1/000000?text=Yuwuri+Shop';">
           </div>
@@ -309,15 +314,15 @@
           <div class="yw-card__info">
             <span class="yw-card__cat">${p.category || 'General'}</span>
             <p class="yw-card__name">${p.name}</p>
-            <p class="yw-tiny">Stok: <span style="color:${isOutOfStock ? 'var(--danger)' : 'var(--ink)'}">${availableStock} pcs</span></p>
+            <p class="yw-tiny">${isOutOfStock ? '<span class="yw-card__stock--out">Stok habis — Sold Out</span>' : 'Stok: <span>' + availableStock + ' pcs</span>'}</p>
             <div class="yw-card__row">
               <span class="yw-card__price">${formattedPrice}</span>
-              <button data-id="${p.id}" ${isOutOfStock ? 'disabled' : ''}
+              ${isOutOfStock ? '' : `<button data-id="${p.id}"
                 class="yw-card__add add-to-cart-btn"
-                title="${isOutOfStock ? 'Stok habis' : 'Tambah ke keranjang'}"
-                aria-label="${isOutOfStock ? 'Stok habis' : 'Tambah ke keranjang'}">
-                ${isOutOfStock ? '<i class="fa-solid fa-minus"></i>' : '<i class="fa-solid fa-plus"></i>'}
-              </button>
+                title="Tambah ke keranjang"
+                aria-label="Tambah ke keranjang">
+                <i class="fa-solid fa-plus"></i>
+              </button>`}
             </div>
           </div>
         `;

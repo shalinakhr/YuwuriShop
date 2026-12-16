@@ -49,7 +49,7 @@
           </form>
         </div>
 
-        <a href="index.html" class="yw-logo"><img src="logo.svg" alt="" class="yw-logo__mark" width="30" height="30">Yuwuri<span>.shop</span></a>
+        <a href="index.html" class="yw-logo">Yuwuri<span>.shop</span></a>
 
         <div class="yw-actions">
           <nav class="yw-nav" aria-label="Navigasi utama">
@@ -74,7 +74,7 @@
   <div class="yw-mobile" data-menu>
     <div class="yw-mobile__panel">
       <div class="yw-mobile__top">
-        <a href="index.html" class="yw-logo" style="justify-self:start"><img src="logo.svg" alt="" class="yw-logo__mark" width="30" height="30">Yuwuri<span>.shop</span></a>
+        <a href="index.html" class="yw-logo" style="justify-self:start">Yuwuri<span>.shop</span></a>
         <button class="yw-icon-btn" data-menu-close aria-label="Tutup menu"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <nav class="yw-mobile__nav" aria-label="Navigasi mobile">
@@ -113,28 +113,60 @@
       </div>
     </section>
 
-    <!-- Best seller strip -->
+    <!-- Product showcase: 5 produk pilihan -->
     <section class="yw-section yw-section--tight">
       <div class="yw-wrap">
-        <div class="yw-head" style="margin-bottom:1.25rem">
+        <div class="yw-head" style="margin-bottom:1.5rem">
           <div>
             <span class="yw-eyebrow">Best Seller</span>
-            <h2 style="margin-top:.5rem;font-size:clamp(1.3rem,2vw,1.7rem)">Kemeja Anti-Kusut</h2>
+            <h2 style="margin-top:.5rem">Koleksi Paling Dicari</h2>
+            <p class="yw-head__sub">Lima outfit favorit pelanggan Yuwuri Shop — adem, anti-kusut, dan siap dipakai harian.</p>
           </div>
           <a href="catalog.html" class="yw-link">Lihat semua</a>
         </div>
-        <a href="product-detail.html" class="yw-spotlight reveal">
-          <div class="yw-spotlight__media">
-            <img src="baju3.png" alt="Best Seller Yuwuri Shop">
-          </div>
-          <div class="yw-spotlight__body">
-            <span class="yw-eyebrow">Best Seller</span>
-            <h3>Kemeja Anti-Kusut</h3>
-            <p class="yw-tiny">Kemeja dan blouse dailywear dengan bahan ringan, adem, dan anti-kusut.</p>
-            <span class="yw-spotlight__price">Rp 30.000</span>
-            <a href="catalog.html" class="yw-btn yw-btn--sm">Lihat Koleksi</a>
-          </div>
-        </a>
+
+        <div class="yw-showcase" id="homeShowcase" aria-label="Produk pilihan Yuwuri Shop">
+          <a href="product-detail.html" class="yw-showcase__card">
+            <div class="yw-showcase__media"><img src="baju3.png" alt="Kemeja Anti-Kusut"></div>
+            <div class="yw-showcase__body">
+              <span class="yw-card__cat">Best Seller</span>
+              <p class="yw-showcase__name">Kemeja Anti-Kusut</p>
+              <span class="yw-showcase__price">Rp 30.000</span>
+            </div>
+          </a>
+          <a href="catalog.html" class="yw-showcase__card">
+            <div class="yw-showcase__media"><img src="baju1.png" alt="Blouse Dailywear"></div>
+            <div class="yw-showcase__body">
+              <span class="yw-card__cat">Dailywear</span>
+              <p class="yw-showcase__name">Blouse Dailywear</p>
+              <span class="yw-showcase__price">Rp 30.000</span>
+            </div>
+          </a>
+          <a href="catalog.html" class="yw-showcase__card">
+            <div class="yw-showcase__media"><img src="baju2.png" alt="Kemeja Adem"></div>
+            <div class="yw-showcase__body">
+              <span class="yw-card__cat">Dailywear</span>
+              <p class="yw-showcase__name">Kemeja Adem</p>
+              <span class="yw-showcase__price">Rp 30.000</span>
+            </div>
+          </a>
+          <a href="catalog.html" class="yw-showcase__card">
+            <div class="yw-showcase__media"><img src="baju4.png" alt="Cardigan Fashionable"></div>
+            <div class="yw-showcase__body">
+              <span class="yw-card__cat">Cardigan</span>
+              <p class="yw-showcase__name">Cardigan Fashionable</p>
+              <span class="yw-showcase__price">Rp 30.000</span>
+            </div>
+          </a>
+          <a href="catalog.html" class="yw-showcase__card">
+            <div class="yw-showcase__media"><img src="baju5.png" alt="Blouse Anti-Kusut"></div>
+            <div class="yw-showcase__body">
+              <span class="yw-card__cat">Blouse</span>
+              <p class="yw-showcase__name">Blouse Anti-Kusut</p>
+              <span class="yw-showcase__price">Rp 30.000</span>
+            </div>
+          </a>
+        </div>
       </div>
     </section>
 
@@ -229,6 +261,44 @@
       </div>
     </div>
   </footer>
+
+
+  <!-- Showcase 5 produk dari Supabase -->
+  <script type="module">
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+    const sb = createClient('https://jrsooxmoljjqtgjmkumz.supabase.co', 'sb_publishable_scpzlZ7fozc6EogEkZTTYA_rsB5cF4M');
+    const box = document.getElementById('homeShowcase');
+    const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    try {
+      const { data, error } = await sb.from('products').select('*').eq('is_active', true).order('created_at', { ascending: false }).limit(12);
+      if (error) throw error;
+      let list = (data || []).filter((p) => p && p.name);
+      if (list.length) {
+        // stok tersedia dulu, lalu 5 produk pilihan
+        list = [...list.filter((p) => (Number(p.stock) || 0) > 0), ...list.filter((p) => (Number(p.stock) || 0) <= 0)].slice(0, 5);
+        box.innerHTML = list.map((p) => {
+          const sold = (Number(p.stock) || 0) <= 0;
+          const price = 'Rp ' + (Number(p.price) || 0).toLocaleString('id-ID');
+          const img = p.image_url || `baju${p.id}.png`;
+          return `<a class="yw-showcase__card${sold ? ' is-sold' : ''}" href="product-detail.html?id=${encodeURIComponent(p.id)}">
+            <div class="yw-showcase__media">
+              <img src="${esc(img)}" alt="${esc(p.name)}" loading="lazy" onerror="this.onerror=null;this.src='baju3.png';">
+              ${p.tag ? `<span class="yw-showcase__tag">${esc(p.tag)}</span>` : ''}
+              ${sold ? '<span class="yw-showcase__sold">Sold Out</span>' : ''}
+            </div>
+            <div class="yw-showcase__body">
+              <span class="yw-card__cat">${esc(p.category || 'Yuwuri')}</span>
+              <p class="yw-showcase__name">${esc(p.name)}</p>
+              <span class="yw-showcase__price">${price}</span>
+            </div>
+          </a>`;
+        }).join('');
+      }
+    } catch (e) {
+      console.warn('showcase fallback statis:', e.message);
+    }
+  </script>
 
   <script src="js/yuwuri-ui.js"></script>
   <script type="module" src="js/yuwuri-user.js"></script>
