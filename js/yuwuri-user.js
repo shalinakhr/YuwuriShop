@@ -100,7 +100,7 @@ function menuMarkup() {
     </button>
     <div class="yw-account__menu" role="menu">
       <p class="yw-account__email">${esc((profile && profile.email) || sessionUser.email || '')}</p>
-      <a href="account.html" role="menuitem"><i class="fa-regular fa-address-book"></i> Alamat &amp; Profil</a>
+      <a href="account.html" role="menuitem"><i class="fa-regular fa-address-book"></i> Profil</a>
       <a href="cart.html" role="menuitem"><i class="fa-solid fa-bag-shopping"></i> Keranjang</a>
       ${isAdmin ? '<a href="admin.html" role="menuitem"><i class="fa-solid fa-gauge-high"></i> CMS Admin</a>' : ''}
       <button type="button" data-logout role="menuitem"><i class="fa-solid fa-arrow-right-from-bracket"></i> Keluar</button>
@@ -149,7 +149,7 @@ function render() {
       const name = firstNameOf(profile && profile.full_name) || 'Kak';
       frag.innerHTML = `
         <p class="yw-mobile__hello">Halo, ${esc(name)}</p>
-        <a href="account.html" data-account-link>Alamat &amp; Profil</a>
+        <a href="account.html" data-account-link>Profil</a>
         <a href="login.html" data-logout>Keluar</a>`;
     } else {
       frag.innerHTML = '<a href="login.html" data-account-link>Masuk / Daftar</a>';
