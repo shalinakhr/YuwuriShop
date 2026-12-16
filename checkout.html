@@ -286,7 +286,7 @@
           const price = Number(item.price) || 0, qty = Number(item.quantity) || 1, itemTotal = price * qty;
           subtotal += itemTotal;
           totalQty += qty;
-          return `<div class="flex items-center justify-between gap-4"><div class="flex items-center gap-3 min-w-0"><div class="w-14 h-14 bg-brown-100 rounded-xl overflow-hidden shrink-0 border border-brown-200 flex items-center justify-center text-brown-700"><i class="fa-solid fa-shirt text-2xl"></i></div><div class="min-w-0"><h4 class="font-bold text-sm text-brown-900 truncate">${escapeHtml(item.name || 'Produk')}</h4><p class="text-xs text-brown-700">Warna: ${escapeHtml(item.color || 'Default')} | Qty: ${qty}</p></div></div><span class="font-bold text-sm text-brown-900 shrink-0">${formatRp(itemTotal)}</span></div>`;
+          return `<div class="flex items-center justify-between gap-4"><div class="flex items-center gap-3 min-w-0"><div class="w-14 h-14 bg-brown-100 rounded-xl overflow-hidden shrink-0 border border-brown-200 flex items-center justify-center text-brown-700"><img class="checkout-item-thumb" data-product-id="${escapeHtml(String(item.id ?? ''))}" src="${escapeHtml(item.image || ('baju' + item.id + '.png'))}" alt="${escapeHtml(item.name || 'Produk')}" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block;" onerror="this.onerror=null;this.src='https://via.placeholder.com/80x80/EEF0F1/000000?text=YW';"></div><div class="min-w-0"><h4 class="font-bold text-sm text-brown-900 truncate">${escapeHtml(item.name || 'Produk')}</h4><p class="text-xs text-brown-700">Warna: ${escapeHtml(item.color || 'Default')} | Qty: ${qty}</p></div></div><span class="font-bold text-sm text-brown-900 shrink-0">${formatRp(itemTotal)}</span></div>`;
         }).join('');
       }
 
@@ -389,6 +389,22 @@
         'https://jrsooxmoljjqtgjmkumz.supabase.co',
         'sb_publishable_scpzlZ7fozc6EogEkZTTYA_rsB5cF4M'
       );
+
+      // Lengkapi foto produk di Ringkasan Pesanan (untuk item lama yang belum menyimpan gambar)
+      (async () => {
+        try {
+          const ids = [...new Set(cart.map(i => i.id).filter(v => v !== undefined && v !== null && v !== ''))];
+          if (!ids.length) return;
+          const { data } = await supabaseClient.from('products').select('id,image_url').in('id', ids);
+          if (!Array.isArray(data)) return;
+          const map = {};
+          data.forEach(p => { if (p.image_url) map[String(p.id)] = p.image_url; });
+          document.querySelectorAll('.checkout-item-thumb').forEach(img => {
+            const pid = img.getAttribute('data-product-id');
+            if (pid && map[pid]) img.src = map[pid];
+          });
+        } catch (e) {}
+      })();
 
       if (payButton) {
         payButton.addEventListener('click', async function () {

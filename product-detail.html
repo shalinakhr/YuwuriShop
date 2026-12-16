@@ -221,7 +221,7 @@
       const items=cart();
       const existing=items.find(item=>String(item.id)===String(product.id)&&item.color===color&&item.size===size);
       if(existing)existing.quantity+=quantity;
-      else items.push({id:product.id,name:product.name,price:Number(product.price)||0,color,size,quantity,stock:Number(product.stock)||0});
+      else items.push({id:product.id,name:product.name,price:Number(product.price)||0,color,size,quantity,stock:Number(product.stock)||0,image:product.image_url||`baju${product.id}.png`});
       localStorage.setItem('yuwuri_cart',JSON.stringify(items));
       updateCartBadge();toast(product.name+' berhasil ditambahkan ke keranjang!');
     });

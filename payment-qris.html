@@ -200,6 +200,8 @@
                 </div>
               </div>
 
+              <div id="summaryItems" class="yw-summary-items"></div>
+
               <div class="yw-qris-amount-box">
                 <div>
                   <span class="yw-eyebrow">Total Nominal Bayar</span>
@@ -353,6 +355,40 @@
         confirmSuccessBox.classList.remove('hidden');
       }
 
+      const summaryItemsEl = document.getElementById('summaryItems');
+      const escHtml = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+      async function renderSummaryItems(rawItems) {
+        if (!summaryItemsEl) return;
+        let items = rawItems;
+        if (typeof items === 'string') {
+          try { items = JSON.parse(items); } catch (e) { items = null; }
+        }
+        if (!Array.isArray(items) || !items.length) { summaryItemsEl.innerHTML = ''; return; }
+
+        const imgMap = {};
+        try {
+          const ids = [...new Set(items.map(i => i && i.id).filter(v => v !== undefined && v !== null && v !== ''))];
+          if (ids.length) {
+            const { data } = await supabaseClient.from('products').select('id,image_url').in('id', ids);
+            (data || []).forEach(p => { if (p.image_url) imgMap[String(p.id)] = p.image_url; });
+          }
+        } catch (e) {}
+
+        summaryItemsEl.innerHTML = items.map(it => {
+          const name = escHtml(it.name || 'Produk');
+          const src = escHtml(it.image || imgMap[String(it.id)] || ('baju' + it.id + '.png'));
+          const qty = Number(it.quantity) || 1;
+          const price = Number(it.price) || 0;
+          const meta = [it.color && it.color !== 'Default' ? 'Warna: ' + escHtml(it.color) : '', 'Qty: ' + qty].filter(Boolean).join(' | ');
+          return '<div class="yw-summary-item">' +
+            '<div class="yw-summary-item__thumb"><img src="' + src + '" alt="' + name + '" loading="lazy" onerror="this.onerror=null;this.src=\'https://via.placeholder.com/80x80/EEF0F1/000000?text=YW\';"></div>' +
+            '<div class="yw-summary-item__info"><strong>' + name + '</strong><span>' + meta + '</span></div>' +
+            '<span class="yw-summary-item__price">Rp ' + (price * qty).toLocaleString('id-ID') + '</span>' +
+          '</div>';
+        }).join('');
+      }
+
       async function loadOrder() {
         if (!orderCode) {
           showOrderError('Parameter <strong>order_code</strong> tidak ditemukan di URL. Silakan lakukan checkout terlebih dahulu.');
@@ -361,7 +397,7 @@
 
         const { data, error } = await supabaseClient
           .from('orders')
-          .select('order_code, buyer_name, total_amount, status')
+          .select('order_code, buyer_name, total_amount, status, items')
           .eq('order_code', orderCode)
           .maybeSingle();
 
@@ -380,6 +416,7 @@
         summaryBuyerName.textContent = data.buyer_name || '-';
         summaryTotalAmount.textContent = formatTotalDisplay(data.total_amount);
         updateStatusUI(data.status);
+        renderSummaryItems(data.items);
 
         stateBox.classList.add('hidden');
         paymentContent.classList.remove('hidden');
