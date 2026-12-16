@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Yuwuri Shop">
+  <title>Yuwuri Shop</title>
+  <path fill="#000000" d="M22.6 6.5 6.5 16.2l5.6 10.6 5.2-3.1V58h29.4V23.7l5.2 3.1 5.6-10.6L41.4 6.5c-2.5 4-5.7 6.2-9.4 6.2s-6.9-2.2-9.4-6.2Z"/>
+  <g fill="none" stroke="#ffffff" stroke-linecap="butt">
+    <path d="M26.4 17.5 32 31M37.6 17.5 32 31" stroke-width="8.4"/>
+    <path d="M32 29.5V50" stroke-width="8"/>
+  </g>
+</svg>

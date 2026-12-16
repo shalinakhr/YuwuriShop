@@ -2872,3 +2872,284 @@ select.yw-select { height: 44px; padding-block: 0; }
   .yw-voucher .yw-btn { width: 100%; }
   .yw-voucher { flex-wrap: wrap; }
 }
+
+
+/* ==================================================================
+   LOGO, SAPAAN USER, BUKU ALAMAT (customer)
+   ================================================================== */
+.yw-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  padding-left: 0;
+}
+
+.yw-logo__mark {
+  width: 1.75em;
+  height: 1.75em;
+  flex-shrink: 0;
+  display: block;
+}
+
+/* chip akun di header */
+.yw-account {
+  position: relative;
+}
+
+.yw-account__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  height: 36px;
+  padding: 0 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  white-space: nowrap;
+  transition: border-color 0.2s var(--ease), background 0.2s var(--ease);
+}
+
+.yw-account__btn:hover,
+.yw-account.is-open .yw-account__btn {
+  border-color: var(--ink);
+}
+
+.yw-account__avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--ink, #000);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.yw-account__caret {
+  font-size: 9px;
+  opacity: 0.55;
+}
+
+.yw-account__menu {
+  display: none;
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  min-width: 210px;
+  padding: 0.4rem;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.1);
+  z-index: 60;
+}
+
+.yw-account.is-open .yw-account__menu {
+  display: block;
+}
+
+.yw-account__email {
+  padding: 0.5rem 0.65rem 0.6rem;
+  font-size: 10.5px;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 0.35rem;
+  overflow-wrap: anywhere;
+}
+
+.yw-account__menu a,
+.yw-account__menu button {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  width: 100%;
+  padding: 0.55rem 0.65rem;
+  border-radius: 8px;
+  font-size: 12px;
+  color: var(--ink);
+  text-align: left;
+  background: none;
+  cursor: pointer;
+}
+
+.yw-account__menu a:hover,
+.yw-account__menu button:hover {
+  background: #f3f4f5;
+}
+
+.yw-account__menu i {
+  width: 14px;
+  font-size: 11px;
+  opacity: 0.65;
+}
+
+/* menu mobile */
+.yw-mobile__account {
+  display: grid;
+  gap: 0.15rem;
+  margin-top: 0.75rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--line);
+}
+
+.yw-mobile__hello {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding-bottom: 0.35rem;
+}
+
+/* form alamat tersimpan di checkout */
+.yw-addressbook {
+  display: grid;
+  gap: 0.7rem;
+  padding: 1rem;
+  margin-bottom: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fafbfb;
+}
+
+.yw-addressbook__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 0.75rem;
+}
+
+.yw-addressbook__head h3 {
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.yw-addressbook__row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.yw-addressbook__row .yw-select {
+  flex: 1;
+  min-width: 0;
+}
+
+.yw-addressbook__save {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.yw-addressbook__save .yw-input {
+  flex: 1 1 170px;
+  min-width: 0;
+}
+
+.yw-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 12px;
+  color: var(--ink);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.yw-check input {
+  width: 15px;
+  height: 15px;
+  accent-color: #000;
+}
+
+/* halaman akun */
+.yw-account-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .yw-account-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.yw-address-list {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.yw-address-card {
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.yw-address-card.is-default {
+  border-color: var(--ink, #000);
+}
+
+.yw-address-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 13px;
+}
+
+.yw-address-card__name {
+  font-size: 12.5px;
+  color: var(--ink);
+}
+
+.yw-address-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.45rem;
+}
+
+.yw-address-form {
+  margin-top: 0.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+
+/* input tidak valid (email non-gmail) */
+.yw-input.is-invalid {
+  border-color: var(--danger);
+}
+
+.yw-input.is-invalid:focus {
+  outline-color: var(--danger);
+}
+
+.yw-account-grid .yw-panel__head {
+  flex-wrap: wrap;
+  gap: 0.6rem 0.75rem;
+}
+
+.yw-input:disabled {
+  color: var(--muted);
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+@media (max-width: 640px) {
+  .yw-account__hello {
+    max-width: 96px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}

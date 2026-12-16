@@ -16,13 +16,14 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Didact+Gothic&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="css/yuwuri.css">
 </head>
 <body>
 
   <main>
     <div class="yw-auth">
-      <a href="index.html" class="yw-logo">Yuwuri<span>.shop</span></a>
+      <a href="index.html" class="yw-logo"><img src="logo.svg" alt="" class="yw-logo__mark" width="30" height="30">Yuwuri<span>.shop</span></a>
       <p class="yw-tiny" style="margin-top:.6rem">Selamat datang di Yuwuri Shop</p>
 
       <div class="yw-auth-tabs" role="tablist">
@@ -37,7 +38,8 @@
         </div>
         <div class="yw-field">
           <label for="email">Email</label>
-          <input id="email" type="email" required autocomplete="email" class="yw-input" placeholder="nama@email.com">
+          <input id="email" type="email" required autocomplete="email" class="yw-input" placeholder="nama@gmail.com" aria-describedby="emailHint">
+          <p id="emailHint" class="yw-tiny" style="margin-top:.45rem">Wajib email <strong>@gmail.com</strong>.</p>
         </div>
         <div class="yw-field">
           <label for="password">Password</label>
@@ -62,13 +64,40 @@
     let mode = 'login';
     const params = new URLSearchParams(location.search);
     const requestedNext = params.get('next') || 'index.html';
-    const allowedNext = /^(index|catalog|cart|checkout|payment|admin)\.html(#[a-z]+)?$/.test(requestedNext) ? requestedNext : 'index.html';
+    const allowedNext = /^(index|catalog|cart|checkout|payment|admin|account)\.html(#[a-z]+)?$/.test(requestedNext) ? requestedNext : 'index.html';
     const verifyRedirectUrl = new URL('verify.html', window.location.href).href;
 
     function message(text, error = false) {
       $('message').textContent = text;
       $('message').style.color = error ? 'var(--danger)' : 'var(--ok)';
     }
+
+    const GMAIL_RE = /^[a-z0-9][a-z0-9._%+-]*@gmail\.com$/i;
+
+    function emailProblem(value) {
+      const v = String(value || '').trim();
+      if (!v) return 'Email wajib diisi.';
+      if (!v.includes('@')) return 'Format email belum lengkap, contoh: nama@gmail.com';
+      if (!/@gmail\.com$/i.test(v)) return 'Email harus pakai @gmail.com. Contoh: nama@gmail.com';
+      if (!GMAIL_RE.test(v)) return 'Nama email hanya boleh huruf, angka, titik, garis bawah, plus, dan minus.';
+      return '';
+    }
+
+    function liveCheckEmail() {
+      const input = $('email');
+      const hint = $('emailHint');
+      const v = input.value.trim();
+      const problem = v ? emailProblem(v) : '';
+      input.classList.toggle('is-invalid', !!problem);
+      if (hint) {
+        hint.textContent = problem || 'Wajib email @gmail.com.';
+        hint.style.color = problem ? 'var(--danger)' : '';
+      }
+      return problem;
+    }
+
+    $('email').addEventListener('input', liveCheckEmail);
+    $('email').addEventListener('blur', liveCheckEmail);
 
     function setMode(next) {
       mode = next;
@@ -78,7 +107,9 @@
       $('fullName').required = next === 'signup';
       $('password').autocomplete = next === 'signup' ? 'new-password' : 'current-password';
       $('submitBtn').textContent = next === 'signup' ? 'Buat Akun' : 'Masuk';
+      $('password').autocomplete = next === 'signup' ? 'new-password' : 'current-password';
       message('');
+      liveCheckEmail();
     }
 
     async function routeByRole(user) {
@@ -93,10 +124,22 @@
 
     $('authForm').addEventListener('submit', async e => {
       e.preventDefault();
-      $('submitBtn').disabled = true;
-      $('submitBtn').textContent = 'Memproses...';
       message('');
       const email = $('email').value.trim(), password = $('password').value;
+      const problem = emailProblem(email);
+      if (problem) {
+        liveCheckEmail();
+        message(problem, true);
+        $('email').focus();
+        return;
+      }
+      if (mode === 'signup' && !$('fullName').value.trim()) {
+        message('Nama lengkap wajib diisi.', true);
+        $('fullName').focus();
+        return;
+      }
+      $('submitBtn').disabled = true;
+      $('submitBtn').textContent = 'Memproses...';
 
       if (mode === 'signup') {
         const { data, error } = await supabase.auth.signUp({
@@ -108,8 +151,28 @@
           }
         });
         if (error) message(error.message, true);
-        else if (data.session && data.user) { message('Akun berhasil dibuat. Mengarahkan ke toko...'); await routeByRole(data.user); }
-        else message('Pendaftaran berhasil! Silakan cek kotak masuk atau folder spam email kamu dan klik tombol verifikasi.');
+        else {
+          if (data.user) {
+            try {
+              await supabase.from('profiles').upsert({
+                id: data.user.id,
+                email,
+                full_name: $('fullName').value.trim()
+              });
+            } catch (profileErr) { console.warn('profil belum tersimpan:', profileErr); }
+            try {
+              localStorage.setItem('yuwuri_user', JSON.stringify({
+                id: data.user.id,
+                email,
+                full_name: $('fullName').value.trim(),
+                first_name: $('fullName').value.trim().split(/\s+/)[0] || '',
+                phone: ''
+              }));
+            } catch (cacheErr) {}
+          }
+          if (data.session && data.user) { message('Akun berhasil dibuat. Mengarahkan ke toko...'); await routeByRole(data.user); }
+          else message('Pendaftaran berhasil! Silakan cek kotak masuk atau folder spam email kamu dan klik tombol verifikasi.');
+        }
       } else {
         const { data, error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) {
@@ -119,6 +182,16 @@
             message(error.message, true);
           }
         } else if (data.user) {
+          const nm = (data.user.user_metadata && data.user.user_metadata.full_name) || '';
+          try {
+            localStorage.setItem('yuwuri_user', JSON.stringify({
+              id: data.user.id,
+              email: data.user.email || email,
+              full_name: nm,
+              first_name: nm.trim().split(/\s+/)[0] || '',
+              phone: ''
+            }));
+          } catch (cacheErr) {}
           await routeByRole(data.user);
         }
       }

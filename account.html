@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Akun Saya — Yuwuri Shop</title>
+
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K9WG4VMC"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Didact+Gothic&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="css/yuwuri.css">
+</head>
+<body>
+
+  <div class="yw-announce" data-announce>
+    <button class="yw-announce__nav" data-announce-nav="prev" aria-label="Promo sebelumnya"><i class="fa-solid fa-chevron-left"></i></button>
+    <p class="yw-announce__text"><span data-announce-item>Promo Spesial — Koleksi Cardigan &amp; Blouse Fashionable (Start Rp 30.000)</span></p>
+    <button class="yw-announce__nav" data-announce-nav="next" aria-label="Promo berikutnya"><i class="fa-solid fa-chevron-right"></i></button>
+  </div>
+
+  <header class="yw-header">
+    <div class="yw-wrap">
+      <div class="yw-header__bar">
+        <div class="yw-header__left">
+          <button class="yw-icon-btn yw-menu-btn" data-menu-toggle aria-label="Buka menu" aria-expanded="false">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+        </div>
+        <a href="index.html" class="yw-logo"><img src="logo.svg" alt="" class="yw-logo__mark" width="30" height="30">Yuwuri<span>.shop</span></a>
+        <div class="yw-actions">
+          <nav class="yw-nav" aria-label="Navigasi utama">
+            <a href="index.html">Home</a>
+            <a href="catalog.html">Catalog</a>
+            <a href="about.html">About Us</a>
+            <a href="contact.html">Contact</a>
+          </nav>
+          <a href="admin.html" class="yw-icon-btn" title="CMS Admin" aria-label="Masuk atau profil"><i class="fa-regular fa-user"></i></a>
+          <a href="cart.html" class="yw-icon-btn yw-cart-link" title="Keranjang Belanja" aria-label="Keranjang belanja">
+            <i class="fa-solid fa-bag-shopping"></i>
+            <span class="yw-cart-count" data-cart-count>0</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="yw-mobile" data-menu>
+    <div class="yw-mobile__panel">
+      <div class="yw-mobile__top">
+        <a href="index.html" class="yw-logo" style="justify-self:start"><img src="logo.svg" alt="" class="yw-logo__mark" width="30" height="30">Yuwuri<span>.shop</span></a>
+        <button class="yw-icon-btn" data-menu-close aria-label="Tutup menu"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <nav class="yw-mobile__nav" aria-label="Navigasi mobile">
+        <a href="index.html">Home</a>
+        <a href="catalog.html">Catalog</a>
+        <a href="about.html">About Us</a>
+        <a href="contact.html">Contact</a>
+        <a href="cart.html">Keranjang</a>
+        <a href="admin.html">Admin / Profil</a>
+      </nav>
+      <div class="yw-mobile__foot">
+        <p>yuwurishop@gmail.com</p>
+        <p>0896 1863 3132</p>
+      </div>
+    </div>
+  </div>
+
+  
+  <main>
+    <section class="yw-section yw-section--tight">
+      <div class="yw-wrap">
+        <p class="yw-tiny" style="letter-spacing:.22em;text-transform:uppercase;color:var(--muted)">Akun Saya</p>
+        <h1 id="helloTitle" style="font-size:clamp(1.8rem,3.4vw,2.75rem);margin-top:.6rem">Halo!</h1>
+        <p class="yw-tiny" style="margin-top:.6rem">Kelola data diri dan alamat pengiriman. Alamat tersimpan bisa langsung dipilih saat checkout.</p>
+
+        <div class="yw-account-grid" style="margin-top:clamp(1.75rem,4vw,2.5rem)">
+          <div class="yw-panel">
+            <div class="yw-panel__head">
+              <span class="yw-step-num">1</span>
+              <h2>Data Diri</h2>
+            </div>
+            <form id="profileForm" class="yw-form-grid" style="display:grid;gap:1rem">
+              <div class="yw-field">
+                <label for="accName">Nama Lengkap</label>
+                <input id="accName" class="yw-input" type="text" autocomplete="name" placeholder="Nama kamu">
+              </div>
+              <div class="yw-field">
+                <label for="accEmail">Email</label>
+                <input id="accEmail" class="yw-input" type="email" disabled>
+                <p class="yw-tiny" style="margin-top:.4rem">Email akun tidak bisa diubah di sini.</p>
+              </div>
+              <div class="yw-field">
+                <label for="accPhone">Nomor WhatsApp</label>
+                <input id="accPhone" class="yw-input" type="tel" inputmode="numeric" placeholder="08xxxxxxxxxx">
+              </div>
+              <button type="submit" id="btnSaveProfile" class="yw-btn">Simpan Data Diri</button>
+            </form>
+          </div>
+
+          <div class="yw-panel">
+            <div class="yw-panel__head" style="justify-content:space-between">
+              <span style="display:flex;align-items:center;gap:.75rem">
+                <span class="yw-step-num">2</span>
+                <h2>Alamat Pengiriman</h2>
+              </span>
+              <button type="button" id="btnAddAddress" class="yw-btn yw-btn--sm">Tambah alamat</button>
+            </div>
+
+            <div id="addressList" class="yw-address-list">
+              <p class="yw-tiny">Memuat alamat...</p>
+            </div>
+
+            <form id="addressForm" class="yw-address-form hidden" style="display:grid;gap:1rem">
+              <input type="hidden" id="afId">
+              <div class="yw-form-grid yw-form-grid--2">
+                <div class="yw-field">
+                  <label for="afLabel">Label</label>
+                  <input id="afLabel" class="yw-input" placeholder="Rumah / Kantor / Kos">
+                </div>
+                <div class="yw-field">
+                  <label for="afRecipient">Nama Penerima *</label>
+                  <input id="afRecipient" class="yw-input" placeholder="Nama lengkap penerima">
+                </div>
+                <div class="yw-field">
+                  <label for="afPhone">Nomor WhatsApp *</label>
+                  <input id="afPhone" class="yw-input" inputmode="numeric" placeholder="08xxxxxxxxxx">
+                </div>
+                <div class="yw-field">
+                  <label for="afPostal">Kode Pos *</label>
+                  <input id="afPostal" class="yw-input" inputmode="numeric" maxlength="5" placeholder="40132">
+                </div>
+                <div class="yw-field">
+                  <label for="afProvince">Provinsi *</label>
+                  <select id="afProvince" class="yw-select"><option value="">Memuat provinsi...</option></select>
+                </div>
+                <div class="yw-field">
+                  <label for="afCity">Kota / Kabupaten *</label>
+                  <select id="afCity" class="yw-select" disabled><option value="">Pilih provinsi dulu</option></select>
+                </div>
+                <div class="yw-field">
+                  <label for="afDistrict">Kecamatan *</label>
+                  <select id="afDistrict" class="yw-select" disabled><option value="">Pilih kota/kabupaten dulu</option></select>
+                </div>
+                <div class="yw-field yw-field--full">
+                  <label for="afFull">Alamat Lengkap (Jalan, No. Rumah, RT/RW) *</label>
+                  <textarea id="afFull" class="yw-input" rows="3" style="resize:none" placeholder="Jl. Dipatiukur No. 45, RT 02/RW 05"></textarea>
+                </div>
+                <div class="yw-field yw-field--full">
+                  <label class="yw-check"><input type="checkbox" id="afDefault"> Jadikan alamat utama</label>
+                </div>
+              </div>
+              <div style="display:flex;gap:.65rem;flex-wrap:wrap">
+                <button type="submit" id="btnSaveAddress" class="yw-btn">Simpan Alamat</button>
+                <button type="button" id="btnCancelAddress" class="yw-btn yw-btn--ghost">Batal</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="js/yuwuri-user.js"></script>
+  <script type="module">
+    const $ = (id) => document.getElementById(id);
+    const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    const uu = window.YuwuriUser;
+    const { user, profile } = await uu.ready();
+    if (!user) { location.replace('login.html?next=account.html'); throw new Error('redirect'); }
+    const client = uu.client;
+
+    const firstName = (profile && profile.full_name ? profile.full_name : (user.email || '')).trim().split(/\s+/)[0] || 'Kak';
+    $('helloTitle').textContent = 'Halo, ' + firstName + '!';
+    $('accName').value = (profile && profile.full_name) || '';
+    $('accEmail').value = (profile && profile.email) || user.email || '';
+    $('accPhone').value = (profile && profile.phone) || '';
+
+    $('accPhone').addEventListener('input', () => { $('accPhone').value = $('accPhone').value.replace(/\D/g, ''); });
+    $('afPhone').addEventListener('input', () => { $('afPhone').value = $('afPhone').value.replace(/\D/g, ''); });
+    $('afPostal').addEventListener('input', () => { $('afPostal').value = $('afPostal').value.replace(/\D/g, ''); });
+
+    /* --- profil --- */
+    $('profileForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = $('btnSaveProfile');
+      const name = $('accName').value.trim();
+      const phone = $('accPhone').value.trim();
+      if (!name) { alert('Nama lengkap wajib diisi.'); return; }
+      btn.disabled = true; btn.textContent = 'Menyimpan...';
+      try {
+        const { error } = await client.from('profiles').upsert({ id: user.id, email: user.email, full_name: name, phone, updated_at: new Date().toISOString() });
+        if (error) throw error;
+        try { await client.auth.updateUser({ data: { full_name: name, phone } }); } catch (err) {}
+        await uu.reload();
+        $('helloTitle').textContent = 'Halo, ' + (name.split(/\s+/)[0] || 'Kak') + '!';
+        alert('Data diri tersimpan.');
+      } catch (err) {
+        alert('Gagal menyimpan: ' + (err.message || err) + '\nPastikan SQL supabase/profiles-addresses.sql sudah dijalankan.');
+      } finally {
+        btn.disabled = false; btn.textContent = 'Simpan Data Diri';
+      }
+    });
+
+    /* --- wilayah --- */
+    let WIL = null;
+    async function loadWilayah() {
+      if (WIL) return WIL;
+      const r = await fetch('data/wilayah.json');
+      if (!r.ok) throw new Error('data wilayah tidak ditemukan');
+      WIL = await r.json();
+      return WIL;
+    }
+    function fillSelect(sel, items, placeholder, disabled) {
+      sel.innerHTML = '<option value="">' + esc(placeholder) + '</option>' +
+        items.map(([id, name]) => '<option value="' + esc(name) + '" data-id="' + esc(id) + '">' + esc(name) + '</option>').join('');
+      sel.disabled = !!disabled;
+    }
+    function idByName(items, name) {
+      const t = String(name || '').trim().toLowerCase();
+      const hit = (items || []).find(([, n]) => n.toLowerCase() === t);
+      return hit ? hit[0] : '';
+    }
+    const provSel = $('afProvince'), citySel = $('afCity'), distSel = $('afDistrict');
+
+    try {
+      const wil = await loadWilayah();
+      fillSelect(provSel, wil.p, 'Pilih Provinsi', false);
+    } catch (err) {
+      provSel.innerHTML = '<option value="">Gagal memuat data wilayah</option>';
+    }
+
+    provSel.addEventListener('change', async () => {
+      const pid = provSel.selectedOptions[0] ? provSel.selectedOptions[0].dataset.id : '';
+      const wil = await loadWilayah().catch(() => null);
+      if (!wil || !pid) { fillSelect(citySel, [], 'Pilih provinsi dulu', true); fillSelect(distSel, [], 'Pilih kota/kabupaten dulu', true); return; }
+      fillSelect(citySel, wil.r[pid] || [], 'Pilih Kota / Kabupaten', false);
+      fillSelect(distSel, [], 'Pilih kota/kabupaten dulu', true);
+    });
+    citySel.addEventListener('change', async () => {
+      const rid = citySel.selectedOptions[0] ? citySel.selectedOptions[0].dataset.id : '';
+      const wil = await loadWilayah().catch(() => null);
+      if (!wil || !rid) { fillSelect(distSel, [], 'Pilih kota/kabupaten dulu', true); return; }
+      fillSelect(distSel, wil.d[rid] || [], 'Pilih Kecamatan', false);
+    });
+
+    async function setWilayah(p, c, d) {
+      const wil = await loadWilayah().catch(() => null);
+      if (!wil) return;
+      const pid = idByName(wil.p, p);
+      provSel.value = pid ? p : '';
+      if (!pid) return;
+      fillSelect(citySel, wil.r[pid] || [], 'Pilih Kota / Kabupaten', false);
+      const rid = idByName(wil.r[pid] || [], c);
+      citySel.value = rid ? c : '';
+      if (!rid) return;
+      fillSelect(distSel, wil.d[rid] || [], 'Pilih Kecamatan', false);
+      const did = idByName(wil.d[rid] || [], d);
+      distSel.value = did ? d : '';
+    }
+
+    /* --- alamat --- */
+    let addresses = [];
+
+    function renderAddresses() {
+      const box = $('addressList');
+      if (!addresses.length) {
+        box.innerHTML = '<p class="yw-tiny">Belum ada alamat tersimpan. Klik <strong>Tambah alamat</strong> untuk membuat alamat pertama.</p>';
+        return;
+      }
+      box.innerHTML = addresses.map((a) => `
+        <article class="yw-address-card${a.is_default ? ' is-default' : ''}" data-id="${esc(a.id)}">
+          <div class="yw-address-card__top">
+            <strong>${esc(a.label || 'Alamat')}</strong>
+            ${a.is_default ? '<span class="yw-tag">Utama</span>' : ''}
+          </div>
+          <p class="yw-address-card__name">${esc(a.recipient_name || '')} · ${esc(a.phone || '')}</p>
+          <p class="yw-tiny">${esc(a.full_address || '')}, Kec. ${esc(a.subdistrict || '')}, ${esc(a.city || '')}, ${esc(a.province || '')} ${esc(a.postal_code || '')}</p>
+          <div class="yw-address-card__actions">
+            <button type="button" class="yw-btn yw-btn--sm yw-btn--ghost" data-edit="${esc(a.id)}">Ubah</button>
+            ${a.is_default ? '' : `<button type="button" class="yw-btn yw-btn--sm yw-btn--ghost" data-default="${esc(a.id)}">Jadikan utama</button>`}
+            <button type="button" class="yw-btn yw-btn--sm yw-btn--ghost" data-del="${esc(a.id)}">Hapus</button>
+          </div>
+        </article>`).join('');
+
+      box.querySelectorAll('[data-edit]').forEach((b) => b.addEventListener('click', () => openForm(b.dataset.edit)));
+      box.querySelectorAll('[data-default]').forEach((b) => b.addEventListener('click', () => makeDefault(b.dataset.default)));
+      box.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', () => removeAddress(b.dataset.del)));
+    }
+
+    async function loadAddresses() {
+      const { data, error } = await client
+        .from('user_addresses')
+        .select('*')
+        .eq('user_id', user.id)
+        .order('is_default', { ascending: false })
+        .order('created_at', { ascending: false });
+      if (error) {
+        $('addressList').innerHTML = '<p class="yw-tiny" style="color:var(--danger)">Tabel alamat belum ada di Supabase. Jalankan <code>supabase/profiles-addresses.sql</code> di SQL Editor.</p>';
+        return;
+      }
+      addresses = data || [];
+      renderAddresses();
+    }
+
+    const form = $('addressForm');
+
+    function resetForm() {
+      $('afId').value = '';
+      $('afLabel').value = '';
+      $('afRecipient').value = $('accName').value.trim();
+      $('afPhone').value = $('accPhone').value.trim();
+      $('afPostal').value = '';
+      $('afFull').value = '';
+      $('afDefault').checked = !addresses.length;
+      provSel.value = '';
+      fillSelect(citySel, [], 'Pilih provinsi dulu', true);
+      fillSelect(distSel, [], 'Pilih kota/kabupaten dulu', true);
+      $('btnSaveAddress').textContent = 'Simpan Alamat';
+    }
+
+    async function openForm(id) {
+      const a = id ? addresses.find((x) => x.id === id) : null;
+      resetForm();
+      if (a) {
+        $('afId').value = a.id;
+        $('afLabel').value = a.label || '';
+        $('afRecipient').value = a.recipient_name || '';
+        $('afPhone').value = a.phone || '';
+        $('afPostal').value = a.postal_code || '';
+        $('afFull').value = a.full_address || '';
+        $('afDefault').checked = !!a.is_default;
+        await setWilayah(a.province, a.city, a.subdistrict);
+        $('btnSaveAddress').textContent = 'Perbarui Alamat';
+      }
+      form.classList.remove('hidden');
+      form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    $('btnAddAddress').addEventListener('click', () => openForm(''));
+    $('btnCancelAddress').addEventListener('click', () => form.classList.add('hidden'));
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        user_id: user.id,
+        label: $('afLabel').value.trim() || 'Rumah',
+        recipient_name: $('afRecipient').value.trim(),
+        phone: $('afPhone').value.trim(),
+        province: provSel.value,
+        city: citySel.value,
+        subdistrict: distSel.value,
+        postal_code: $('afPostal').value.trim(),
+        full_address: $('afFull').value.trim(),
+        is_default: $('afDefault').checked,
+        updated_at: new Date().toISOString()
+      };
+      if (!payload.recipient_name || !payload.phone || !payload.province || !payload.city || !payload.subdistrict || !payload.postal_code || !payload.full_address) {
+        alert('Lengkapi semua kolom bertanda * terlebih dahulu.');
+        return;
+      }
+      const btn = $('btnSaveAddress');
+      btn.disabled = true;
+      try {
+        if (payload.is_default) {
+          await client.from('user_addresses').update({ is_default: false }).eq('user_id', user.id);
+        }
+        const id = $('afId').value;
+        let error;
+        if (id) ({ error } = await client.from('user_addresses').update(payload).eq('id', id).eq('user_id', user.id));
+        else ({ error } = await client.from('user_addresses').insert([payload]));
+        if (error) throw error;
+        form.classList.add('hidden');
+        await loadAddresses();
+      } catch (err) {
+        alert('Gagal menyimpan alamat: ' + (err.message || err));
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    async function makeDefault(id) {
+      await client.from('user_addresses').update({ is_default: false }).eq('user_id', user.id);
+      const { error } = await client.from('user_addresses').update({ is_default: true }).eq('id', id).eq('user_id', user.id);
+      if (error) { alert('Gagal mengubah alamat utama: ' + error.message); return; }
+      await loadAddresses();
+    }
+
+    async function removeAddress(id) {
+      if (!confirm('Hapus alamat ini?')) return;
+      const { error } = await client.from('user_addresses').delete().eq('id', id).eq('user_id', user.id);
+      if (error) { alert('Gagal menghapus: ' + error.message); return; }
+      await loadAddresses();
+    }
+
+    await loadAddresses();
+  </script>
+</body>
+</html>

@@ -16,6 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Didact+Gothic&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="css/yuwuri.css">
 
   <!-- Supabase & Midtrans Snap Client Key (Midtrans dinonaktifkan sementara, dialihkan ke QRIS Statis) -->
@@ -40,7 +41,7 @@
             <i class="fa-solid fa-bars"></i>
           </button>
         </div>
-        <a href="index.html" class="yw-logo">Yuwuri<span>.shop</span></a>
+        <a href="index.html" class="yw-logo"><img src="logo.svg" alt="" class="yw-logo__mark" width="30" height="30">Yuwuri<span>.shop</span></a>
         <div class="yw-actions">
           <nav class="yw-nav" aria-label="Navigasi utama">
             <a href="index.html">Home</a>
@@ -60,7 +61,7 @@
   <div class="yw-mobile" data-menu>
     <div class="yw-mobile__panel">
       <div class="yw-mobile__top">
-        <a href="index.html" class="yw-logo" style="justify-self:start">Yuwuri<span>.shop</span></a>
+        <a href="index.html" class="yw-logo" style="justify-self:start"><img src="logo.svg" alt="" class="yw-logo__mark" width="30" height="30">Yuwuri<span>.shop</span></a>
         <button class="yw-icon-btn" data-menu-close aria-label="Tutup menu"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <nav class="yw-mobile__nav" aria-label="Navigasi mobile">
@@ -117,27 +118,47 @@
                 <span class="yw-step-num">2</span>
                 <h2>Alamat Pengiriman</h2>
               </div>
+
+              <div class="yw-addressbook hidden" id="addressBook">
+                <div class="yw-addressbook__head">
+                  <h3>Alamat Tersimpan</h3>
+                  <span class="yw-tiny" id="addressBookHint">Pilih alamat untuk mengisi form otomatis.</span>
+                </div>
+                <div class="yw-addressbook__row">
+                  <select id="savedAddress" class="yw-select" aria-label="Alamat tersimpan">
+                    <option value="">Isi alamat baru</option>
+                  </select>
+                  <button type="button" id="btnDeleteAddress" class="yw-btn yw-btn--sm yw-btn--ghost hidden">Hapus</button>
+                </div>
+                <div class="yw-addressbook__save">
+                  <input id="addressLabel" class="yw-input" placeholder="Label: Rumah / Kantor / Kos" aria-label="Label alamat">
+                  <label class="yw-check"><input type="checkbox" id="addressDefault"> Jadikan utama</label>
+                  <button type="button" id="btnSaveAddress" class="yw-btn yw-btn--sm">Simpan alamat</button>
+                </div>
+              </div>
+
+              <p class="yw-tiny hidden" id="addressLoginHint" style="margin-bottom:1rem">
+                <a href="login.html?next=checkout.html" style="border-bottom:1px solid var(--ink)">Masuk</a> untuk menyimpan beberapa alamat dan mengisi checkout otomatis.
+              </p>
+
               <div class="yw-form-grid yw-form-grid--2">
                 <div class="yw-field">
                   <label for="province">Provinsi *</label>
-                  <select id="province" class="yw-select">
-                    <option value="">Pilih Provinsi</option>
-                    <option value="Jawa Barat">Jawa Barat</option>
-                    <option value="Jawa Tengah">Jawa Tengah</option>
-                    <option value="Jawa Timur">Jawa Timur</option>
-                    <option value="DKI Jakarta">DKI Jakarta</option>
-                    <option value="Banten">Banten</option>
-                    <option value="DI Yogyakarta">DI Yogyakarta</option>
-                    <option value="Luar Pulau Jawa">Luar Pulau Jawa</option>
+                  <select id="province" class="yw-select" required>
+                    <option value="">Memuat provinsi...</option>
                   </select>
                 </div>
                 <div class="yw-field">
                   <label for="city">Kota / Kabupaten *</label>
-                  <input type="text" id="city" placeholder="Contoh: Bandung" class="yw-input">
+                  <select id="city" class="yw-select" required disabled>
+                    <option value="">Pilih provinsi dulu</option>
+                  </select>
                 </div>
                 <div class="yw-field">
                   <label for="subdistrict">Kecamatan *</label>
-                  <input type="text" id="subdistrict" placeholder="Contoh: Coblong" class="yw-input">
+                  <select id="subdistrict" class="yw-select" required disabled>
+                    <option value="">Pilih kota/kabupaten dulu</option>
+                  </select>
                 </div>
                 <div class="yw-field">
                   <label for="postalCode">Kode Pos *</label>
@@ -441,6 +462,268 @@
         });
       }
     })();
+  </script>
+  <script type="module" src="js/yuwuri-user.js"></script>
+  <script type="module">
+    /* ------------------------------------------------------------------
+       Alamat tersimpan + dropdown wilayah (provinsi → kota → kecamatan)
+       + isi otomatis data diri customer yang sudah login.
+       Data wilayah: data/wilayah.json (34 provinsi, 514 kota/kab, 7071 kecamatan).
+    ------------------------------------------------------------------ */
+    const $ = (id) => document.getElementById(id);
+    const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    const provinceSel = $('province');
+    const citySel = $('city');
+    const districtSel = $('subdistrict');
+    const postalInput = $('postalCode');
+    const savedSel = $('savedAddress');
+    const book = $('addressBook');
+    const bookHint = $('addressBookHint');
+    const loginHint = $('addressLoginHint');
+    const btnSave = $('btnSaveAddress');
+    const btnDelete = $('btnDeleteAddress');
+    const labelInput = $('addressLabel');
+    const defaultCheck = $('addressDefault');
+
+    /* ---------------------------------------------------- wilayah */
+    let WIL = null;
+    let wilPromise = null;
+
+    function loadWilayah() {
+      if (WIL) return Promise.resolve(WIL);
+      if (!wilPromise) {
+        wilPromise = fetch('data/wilayah.json')
+          .then((r) => { if (!r.ok) throw new Error('wilayah ' + r.status); return r.json(); })
+          .then((d) => { WIL = d; return d; })
+          .catch((err) => { wilPromise = null; throw err; });
+      }
+      return wilPromise;
+    }
+
+    function fillSelect(sel, items, placeholder, disabled) {
+      sel.innerHTML = '<option value="">' + esc(placeholder) + '</option>' +
+        items.map(([id, name]) => '<option value="' + esc(name) + '" data-id="' + esc(id) + '">' + esc(name) + '</option>').join('');
+      sel.disabled = !!disabled;
+    }
+
+    function idByName(items, name) {
+      const target = String(name || '').trim().toLowerCase();
+      if (!target) return '';
+      const hit = (items || []).find(([, n]) => n.toLowerCase() === target);
+      return hit ? hit[0] : '';
+    }
+
+    async function initProvinsi() {
+      try {
+        const wil = await loadWilayah();
+        fillSelect(provinceSel, wil.p, 'Pilih Provinsi', false);
+      } catch (err) {
+        console.error(err);
+        provinceSel.innerHTML = '<option value="">Gagal memuat data wilayah</option>';
+        bookHint && (bookHint.textContent = 'Data wilayah gagal dimuat. Muat ulang halaman.');
+      }
+    }
+
+    provinceSel.addEventListener('change', async () => {
+      const pid = provinceSel.selectedOptions[0] ? provinceSel.selectedOptions[0].dataset.id : '';
+      const wil = WIL || (await loadWilayah().catch(() => null));
+      if (!wil || !pid) {
+        fillSelect(citySel, [], 'Pilih provinsi dulu', true);
+        fillSelect(districtSel, [], 'Pilih kota/kabupaten dulu', true);
+        return;
+      }
+      fillSelect(citySel, wil.r[pid] || [], 'Pilih Kota / Kabupaten', false);
+      fillSelect(districtSel, [], 'Pilih kota/kabupaten dulu', true);
+    });
+
+    citySel.addEventListener('change', async () => {
+      const rid = citySel.selectedOptions[0] ? citySel.selectedOptions[0].dataset.id : '';
+      const wil = WIL || (await loadWilayah().catch(() => null));
+      if (!wil || !rid) {
+        fillSelect(districtSel, [], 'Pilih kota/kabupaten dulu', true);
+        return;
+      }
+      fillSelect(districtSel, wil.d[rid] || [], 'Pilih Kecamatan', false);
+    });
+
+    async function setWilayah(province, city, district) {
+      const wil = await loadWilayah().catch(() => null);
+      if (!wil) return;
+      const pid = idByName(wil.p, province);
+      provinceSel.value = pid ? province : '';
+      if (!pid) return;
+      fillSelect(citySel, wil.r[pid] || [], 'Pilih Kota / Kabupaten', false);
+      const rid = idByName(wil.r[pid] || [], city);
+      citySel.value = rid ? city : '';
+      if (!rid) return;
+      fillSelect(districtSel, wil.d[rid] || [], 'Pilih Kecamatan', false);
+      const did = idByName(wil.d[rid] || [], district);
+      districtSel.value = did ? district : '';
+    }
+
+    /* ---------------------------------------------------- user */
+    const uu = window.YuwuriUser;
+    if (!uu) throw new Error('yuwuri-user.js belum termuat');
+    const { user, profile } = await uu.ready();
+    const client = uu.client;
+
+    function fillField(id, value) {
+      const el = $(id);
+      if (el && !el.value && value) el.value = value;
+    }
+
+    const cached = uu.getCached() || {};
+    fillField('buyerName', (profile && profile.full_name) || cached.full_name || '');
+    fillField('buyerPhone', (profile && profile.phone) || cached.phone || '');
+    fillField('buyerEmail', (profile && profile.email) || cached.email || '');
+
+    if (!user) {
+      loginHint && loginHint.classList.remove('hidden');
+      await initProvinsi();
+    } else {
+
+    book && book.classList.remove('hidden');
+    await initProvinsi();
+
+    let addresses = [];
+    let selectedId = '';
+
+    function formData() {
+      return {
+        recipient_name: $('buyerName').value.trim(),
+        phone: $('buyerPhone').value.trim(),
+        province: provinceSel.value,
+        city: citySel.value,
+        subdistrict: districtSel.value,
+        postal_code: postalInput.value.trim(),
+        full_address: $('fullAddress').value.trim()
+      };
+    }
+
+    function renderSaved() {
+      const opts = ['<option value="">＋ Isi alamat baru</option>'];
+      addresses.forEach((a) => {
+        opts.push('<option value="' + esc(a.id) + '">' + esc(a.label || 'Alamat') + ' — ' + esc(a.recipient_name || '') + ', ' + esc(a.city || '') + '</option>');
+      });
+      savedSel.innerHTML = opts.join('');
+      savedSel.value = selectedId && addresses.some((a) => a.id === selectedId) ? selectedId : '';
+      btnDelete && btnDelete.classList.toggle('hidden', !selectedId);
+      if (selectedId) {
+        const a = addresses.find((x) => x.id === selectedId);
+        labelInput.value = a ? (a.label || '') : '';
+        defaultCheck.checked = !!(a && a.is_default);
+      }
+    }
+
+    async function applyAddress(a, fireOngkir) {
+      if (!a) return;
+      $('buyerName').value = a.recipient_name || '';
+      $('buyerPhone').value = String(a.phone || '').replace(/\D/g, '');
+      $('fullAddress').value = a.full_address || '';
+      postalInput.value = a.postal_code || '';
+      await setWilayah(a.province, a.city, a.subdistrict);
+      if (fireOngkir && postalInput.value.replace(/\D/g, '').length === 5) {
+        postalInput.dispatchEvent(new Event('input'));
+      }
+    }
+
+    async function loadAddresses(autoApply) {
+      const { data, error } = await client
+        .from('user_addresses')
+        .select('*')
+        .eq('user_id', user.id)
+        .order('is_default', { ascending: false })
+        .order('created_at', { ascending: false });
+      if (error) {
+        bookHint.textContent = 'Tabel alamat belum tersedia di Supabase. Jalankan supabase/profiles-addresses.sql dulu.';
+        console.warn(error);
+        return;
+      }
+      addresses = data || [];
+      if (!selectedId && addresses.length) selectedId = (addresses.find((a) => a.is_default) || addresses[0]).id;
+      renderSaved();
+      bookHint.textContent = addresses.length
+        ? 'Pilih alamat untuk mengisi form otomatis, atau ubah lalu klik Simpan alamat.'
+        : 'Belum ada alamat tersimpan. Isi form di bawah lalu klik Simpan alamat.';
+      if (autoApply) {
+        const a = addresses.find((x) => x.id === selectedId);
+        if (a && !$('fullAddress').value.trim() && !provinceSel.value) await applyAddress(a, true);
+      }
+    }
+
+    savedSel.addEventListener('change', async () => {
+      selectedId = savedSel.value;
+      btnDelete && btnDelete.classList.toggle('hidden', !selectedId);
+      if (!selectedId) {
+        labelInput.value = '';
+        defaultCheck.checked = false;
+        return;
+      }
+      const a = addresses.find((x) => x.id === selectedId);
+      await applyAddress(a, false);
+      renderSaved();
+    });
+
+    btnSave && btnSave.addEventListener('click', async () => {
+      const d = formData();
+      if (!d.recipient_name || !d.phone || !d.province || !d.city || !d.subdistrict || !d.postal_code || !d.full_address) {
+        alert('Lengkapi dulu Nama, WhatsApp, Provinsi, Kota/Kabupaten, Kecamatan, Kode Pos, dan Alamat Lengkap sebelum menyimpan.');
+        return;
+      }
+      btnSave.disabled = true;
+      btnSave.textContent = 'Menyimpan...';
+      try {
+        const payload = {
+          user_id: user.id,
+          label: labelInput.value.trim() || 'Rumah',
+          recipient_name: d.recipient_name,
+          phone: d.phone,
+          province: d.province,
+          city: d.city,
+          subdistrict: d.subdistrict,
+          postal_code: d.postal_code,
+          full_address: d.full_address,
+          is_default: !!defaultCheck.checked,
+          updated_at: new Date().toISOString()
+        };
+        if (payload.is_default) {
+          await client.from('user_addresses').update({ is_default: false }).eq('user_id', user.id);
+        }
+        let error;
+        if (selectedId) {
+          ({ error } = await client.from('user_addresses').update(payload).eq('id', selectedId).eq('user_id', user.id));
+        } else {
+          const res = await client.from('user_addresses').insert([payload]).select('id').single();
+          error = res.error;
+          if (!error && res.data) selectedId = res.data.id;
+        }
+        if (error) throw error;
+        // Simpan nomor WA ke profil supaya checkout berikutnya terisi otomatis
+        try { await client.from('profiles').update({ phone: d.phone }).eq('id', user.id); } catch (e) {}
+        bookHint.textContent = 'Alamat tersimpan.';
+        await loadAddresses(false);
+      } catch (err) {
+        alert('Gagal menyimpan alamat: ' + (err.message || err));
+      } finally {
+        btnSave.disabled = false;
+        btnSave.textContent = 'Simpan alamat';
+      }
+    });
+
+    btnDelete && btnDelete.addEventListener('click', async () => {
+      if (!selectedId) return;
+      if (!confirm('Hapus alamat ini?')) return;
+      const { error } = await client.from('user_addresses').delete().eq('id', selectedId).eq('user_id', user.id);
+      if (error) { alert('Gagal menghapus alamat: ' + error.message); return; }
+      selectedId = '';
+      labelInput.value = '';
+      defaultCheck.checked = false;
+      await loadAddresses(false);
+    });
+
+    await loadAddresses(true);
+    }
   </script>
 </body>
 </html>
